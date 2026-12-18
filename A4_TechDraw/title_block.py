@@ -1,6 +1,8 @@
 """Bottom-right title block, independent of the paper frame and archive boxes."""
-from svg_elements import node,line,cell_text,THICK
+from svg_elements import node,line,cell_text,THICK,TEXT_HEIGHT
 from drawing_frame import DRAWING
+
+COMPANY_NAME_HEIGHT = 5.0
 
 def build(root, values, standalone=False):
     g=node(root,"g",id="title-block")
@@ -25,8 +27,8 @@ def build(root, values, standalone=False):
     for xx in (101.007,106.976,112.945): line(g,xx,277.453,xx,284.395)
     def fixed(cell,s,latin=False):
         cell_text(g,cell,s,latin=latin)
-    def edit(cell,key,default="",latin=False):
-        cell_text(g,cell,values.get(key,default),key,latin)
+    def edit(cell,key,default="",latin=False,size=TEXT_HEIGHT):
+        cell_text(g,cell,values.get(key,default),key,latin,size=size)
     # Each text anchor is computed from the same edge coordinates as its grid.
     rev_cols=(l,33.274,53.213,75.099,a)
     rev_rows=(top,228.642,235.627,242.570,y)
@@ -46,8 +48,8 @@ def build(root, values, standalone=False):
         edit((65.151,yt,a,yb),key+"_date",latin=True)
     edit((a,top,c,y),"product_model",latin=True)
     company_mid=(top+y)/2
-    edit((c,company_mid-9,r,company_mid),"company_line_1","山 西 航 天")
-    edit((c,company_mid,r,company_mid+9),"company_line_2","清华装备有限责任公司")
+    edit((c,company_mid-9,r,company_mid),"company_line_1","山 西 航 天",size=COMPANY_NAME_HEIGHT)
+    edit((c,company_mid,r,company_mid+9),"company_line_2","清华装备有限责任公司",size=COMPANY_NAME_HEIGHT)
     edit((c,y,r,270.468),"part_name")
     edit((c,270.468,r,b),"drawing_number",latin=True)
     # Invisible layout areas inside the material cell; no internal rule.

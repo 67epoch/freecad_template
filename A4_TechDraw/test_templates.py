@@ -24,14 +24,15 @@ with tempfile.TemporaryDirectory() as d:
         for el in s.iter(f"{{{SVG}}}line"):
             assert not (float(el.get("y1"))==259.08 and float(el.get("y2"))==259.08), "Material cell must have no short rule."
         for e in s.iter(f"{{{SVG}}}text"):
-            assert e.get("font-family")==FONT and float(e.get("font-size")) == TEXT_HEIGHT == 3.5
+            size=5.0 if e.get("id") in {"company_line_1","company_line_2"} else TEXT_HEIGHT
+            assert e.get("font-family")==FONT and float(e.get("font-size")) == size
             assert e.get("text-anchor")=="middle"
             x0,y0,x1,y1=map(float,e.get("data-cell").split())
             assert abs(float(e.get("x"))-(x0+x1)/2)<0.0001
-            assert min(abs(float(e.get("y"))-(y0+y1)/2-3.5*k) for k in (.31,.335))<0.0001
+            assert min(abs(float(e.get("y"))-(y0+y1)/2-size*k) for k in (.31,.335))<0.0001
         assert len(keys)==len(set(keys))
         assert (out/f"{PREFIX}{name}.svg").read_bytes()==(ROOT/"svg"/f"{PREFIX}{name}.svg").read_bytes()
-    assert FONT=="HYSWLongFangSong"
+    assert FONT=="HYSWLongFangSong" and TEXT_HEIGHT==3.5
     base=load(out,"TechDraw")
     assert len([e for e in base.iter() if e.get(edit)])==58
     v=out/"values.json"

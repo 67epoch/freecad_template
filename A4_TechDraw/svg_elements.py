@@ -18,7 +18,7 @@ def line(parent, x1, y1, x2, y2, width=THIN):
     return node(parent, "line", x1=x1, y1=y1, x2=x2, y2=y2,
                 stroke="#000000", stroke_width=width)
 
-def cell_text(parent, cell, value, key=None, latin=False):
+def cell_text(parent, cell, value, key=None, latin=False, size=TEXT_HEIGHT):
     """Center on the cell, compensating for the SVG text baseline.
     
     HYSWLongFangSong has visible Chinese bounds around -0.18 to +0.80 em;
@@ -28,8 +28,8 @@ def cell_text(parent, cell, value, key=None, latin=False):
     x = (x0 + x1) / 2
     cy = (y0 + y1) / 2
     baseline = 0.335 if latin else 0.310
-    el = node(parent, "text", x=f"{x:.4f}", y=f"{cy + TEXT_HEIGHT*baseline:.4f}",
-              font_family=FONT, font_size=TEXT_HEIGHT, text_anchor="middle",
+    el = node(parent, "text", x=f"{x:.4f}", y=f"{cy + size*baseline:.4f}",
+              font_family=FONT, font_size=size, text_anchor="middle",
               fill="#000000", data_cell=" ".join(str(v) for v in cell),
               **{"xml:space": "preserve"})
     if key is not None:
