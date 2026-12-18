@@ -63,3 +63,22 @@ def outline_probes(slot):
         for t in (.18,.4,.6,.82):
             pts.append(tuple(a[k]+t*(b[k]-a[k])+sign*r*v[k] for k in range(2)))
     return pts
+
+def measurement_anchors_ok(slot, kind, anchors,*,tol=.07):
+    a,b,r,w,m,u,v=setup(slot)
+    points=list(map(_pt,anchors))
+    if kind=='radius':
+        return len(points)==1 and any(
+            abs(math.dist(points[0],cap)-r)<=tol and sign*_dot(_delta(points[0],cap),u)>=-tol
+            for cap,sign in ((a,-1),(b,1)))
+    if len(points)!=2:
+        return False
+    projected=sorted((_dot(_delta(q,m),u),_dot(_delta(q,m),v)) for q in points)
+    if kind=='length':
+        return (abs(projected[0][0]+w/2+r)<=tol and abs(projected[1][0]-w/2-r)<=tol
+                and all(abs(cross)<=tol for along,cross in projected))
+    if kind=='width':
+        across=sorted(t[1] for t in projected)
+        return (abs(across[0]+r)<=tol and abs(across[1]-r)<=tol
+                and all(abs(along)<=w/2+tol for along,cross in projected))
+    raise ValueError(f'unknown slot dimension kind: {kind}')
