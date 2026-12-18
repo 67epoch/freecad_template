@@ -11,9 +11,11 @@ import re
 import xml.etree.ElementTree as ET
 from drawing_gate import (AXIS_OVERHANG, EPS, FEATURE, covers_axis, cross, finite, point, segment, within)
 
+from slot_checks import setup, axes_status, outline_probes
+
 SVG='{http://www.w3.org/2000/svg}'
 ROLES={'horizontal':'H','vertical':'V'}
-PAPER_KEYS=('hole_rows','symmetry_axes','repeated_features')
+PAPER_KEYS=('hole_rows','symmetry_axes','repeated_features','slots')
 FLOAT=r'[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?'
 def digest(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -81,9 +83,27 @@ def validate_release(root):
             if not p.get(k):
                 reason=p.get('not_applicable',{}).get(k)
                 check(bool(reason),'R005',code,'no evidence or exclusion: '+k)
+        outlines={}
+        for el in layers['GEOM-VISIBLE']:
+            outlines.setdefault(el.get('data-view'),[]).extend(to_outline(el))
+        slot_ids=set();slot_ends={}
+        for sl in p.get('slots',[]):
+            si=(sl['view'],sl['id']);a,b,r,w,m,u,v=setup(sl)
+            check(si not in slot_ids,'R070',code,f'duplicate slot identity: {si}')
+            slot_ids.add(si);slot_ends.setdefault(sl['view'],[]).extend((a,b))
+            shapes=outlines.get(sl['view'],[])+outlines.get(None,[])
+            check(bool(shapes) and all(min(within(pt,*edge) for edge in shapes)<=.14 for pt in outline_probes(sl)),
+                  'R071',code,f'final SVG geometry does not support obround declaration: {si}')
+            x,y=axes_status(sl,sl['major_segment'],sl['minor_segment'],overhang=AXIS_OVERHANG)
+            check(x,'R072',code,f'slot major axis wrong or short: {si}')
+            check(y,'R073',code,f'slot minor axis not perpendicular or not through midpoint: {si}')
+            for field,role in [('major_segment','slot-major'),('minor_segment','slot-minor')]:
+                check(axis_role(centers,sl['view'],role,segment(sl[field])),'R074',code,f'{si} {role} absent from SVG centerline layer')
         for row in p.get('hole_rows',[]):
             ax=ROLES[row['orientation']]; ix=1 if ax=='H' else 0
             h=[point(q) for q in row['centers']];w=segment(row['axis_segment'])
+            check(not any(math.dist(q,z)<=EPS for q in h for z in slot_ends.get(row['view'],[])),
+                  'R075',code,'slot arc ends must not be counted as separate holes')
             check(len(set(h))>=2,'R031',code,'hole row has fewer than two distinct physical centers')
             at=(max(q[ix] for q in h)+min(q[ix] for q in h))*.5
             lo=min(q[1-ix] for q in h);hi=max(q[1-ix] for q in h)
@@ -144,7 +164,7 @@ def validate_release(root):
             payload=''.join(f'{i}.{t}' for i,t in enumerate(expected_notes,1))
             check(clean(actual)==clean('技术要求'+payload),'R061',code,'requirements changed after formatting or from source')
         summary[code]=dict(svg_anchors=anchor_count,svg_dimension_crossings=crossings,hole_rows=len(p.get('hole_rows',[])),
-                      symmetry_axes=len(p.get('symmetry_axes',[])),repeat_groups=len(p.get('repeated_features',[])))
+                      symmetry_axes=len(p.get('symmetry_axes',[])),slots=len(p.get('slots',[])),repeat_groups=len(p.get('repeated_features',[])))
     return dict(passed=not fail,violations=fail,pages=summary,sha256=files)
 
 def main():
