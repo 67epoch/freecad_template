@@ -1,7 +1,7 @@
 import math
 import unittest
 from drawing_gate import validate
-from slot_checks import axes_status
+from slot_checks import axes_status, measurement_anchors_ok
 from test_drawing_gate import fixture
 
 def specimen(angle=0):
@@ -79,5 +79,18 @@ class SlotRegression(unittest.TestCase):
         x,v,s=generic_fixture()
         s['radius_label']='R5'
         self.assertIn('QA077',[e['code'] for e in validate(x)])
+
+    def test_length_anchors_use_overall_extremes(self):
+        s,_=specimen()
+        self.assertTrue(measurement_anchors_ok(s,'length',[[6.5,5],[13.5,5]]))
+        self.assertFalse(measurement_anchors_ok(s,'length',s['end_centers']))
+    def test_width_anchors_use_tangent_sides_not_centers(self):
+        s,_=specimen()
+        self.assertTrue(measurement_anchors_ok(s,'width',[[8,3.5],[8,6.5]]))
+        self.assertFalse(measurement_anchors_ok(s,'width',s['end_centers']))
+    def test_radius_anchor_is_on_end_arc_not_outer_part_outline(self):
+        s,_=specimen()
+        self.assertTrue(measurement_anchors_ok(s,'radius',[[13.5,5]]))
+        self.assertFalse(measurement_anchors_ok(s,'radius',[[20,5]]))
 
 if __name__=='__main__':unittest.main()
