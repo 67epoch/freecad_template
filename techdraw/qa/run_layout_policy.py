@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from dimension_integrity import DimensionRecord, lint
 from dimension_policy import Placement
+from zone_balance import Zone, ZonePreference, ZonePolicy
 from layout_fallback import (
     BlockedLayout, Candidate, Contact, Keepout, Meaning, Sheet, Stage, solve_fallback,
 )
@@ -29,6 +30,11 @@ def run(payload):
         y['stage']=Stage[y['stage']]
         y['keepouts']=tuple(Keepout(**z) for z in x['keepouts'])
         y['candidates']={}
+        if x.get('zone_policy') is not None:
+            raw=dict(x['zone_policy'])
+            raw['zones']=tuple(Zone(**z) for z in raw['zones'])
+            raw['preferences']=tuple(ZonePreference(**s) for s in raw['preferences'])
+            y['zone_policy']=ZonePolicy(**raw)
         for id,options in x['candidates'].items():
             group=[]
             for option in options:
