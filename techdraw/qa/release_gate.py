@@ -11,7 +11,7 @@ import re
 import xml.etree.ElementTree as ET
 from drawing_gate import (AXIS_OVERHANG, EPS, FEATURE, covers_axis, cross, finite, point, segment, within)
 
-from slot_checks import setup, axes_status, outline_probes, dimension_status, measurement_anchors_ok
+from slot_checks import setup, axes_status, outline_probes, dimension_status, measurement_anchors_ok, quantity_ok
 
 SVG='{http://www.w3.org/2000/svg}'
 ROLES={'horizontal':'H','vertical':'V'}
@@ -114,6 +114,9 @@ def validate_release(root):
                     check(tagged.get(kind)==[label_key(sl[kind+'_label'])],'R077',code,
                           f'{group}: expected one independent source-style {kind} label in final SVG')
             members={s['id']:s for s in items}
+            check(quantity_ok(tagged.get('quantity',[]),len(members)),'R082',code,
+                  f'{group}: shared dimension label must identify the {len(members)} physical slots with {len(members)}处')
+
             for kind in ('radius','length','width'):
                 sl=items[0]
                 representative=sl.get('representatives',{}).get(kind,sl['id'])
