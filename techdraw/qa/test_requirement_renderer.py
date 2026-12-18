@@ -13,8 +13,9 @@ class RequirementRendererSmoke(unittest.TestCase):
         ret=None
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/'fixture.json';out=Path(d)/'test.svg'
-            f.write_text(json.dumps(dict(groups=[dict(group_id='EXAMPLE',draw_no='TEST',name='fixture',type='mock',status=status,
-                                         references=[],clauses=[dict(order=1,text='仅用于自动测试。')])]),encoding='utf-8')
+            sample = {'groups': [{'group_id':'EXAMPLE', 'draw_no':'TEST', 'name':'fixture', 'type':'mock', 'status':status,
+                                  'references':[], 'clauses':[{'order':1, 'text':'仅用于自动测试。'}]}]}
+            f.write_text(json.dumps(sample, ensure_ascii=False), encoding='utf-8')
             ret=subprocess.run([sys.executable,str(RENDER),'--library',str(f),'--drawing','TEST','--accept-source','--out',str(out)],
                                capture_output=True,text=True)
             return ret,out.read_text() if out.exists() else None
