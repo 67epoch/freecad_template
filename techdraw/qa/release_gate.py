@@ -132,6 +132,19 @@ def validate_release(root):
                                 e.get('data-dimension-id')==did and e.get('data-anchor')]
                 check(len(raw)==len(svg_anchors) and all(any(math.dist(a,b)<=EPS for b in svg_anchors) for a in raw),
                       'R080',code,f'{group}: {kind} anchors differ between projection evidence and final SVG')
+                if kind=='radius' and real is not None:
+                    center=point(meas['radial_center']);tip=point(meas['arrow_tip']);outer=point(meas['outer_endpoint'])
+                    line=segment([center,outer])
+                    already=[(e.get('data-role'),geometry(e)) for e in dim.iter(SVG+'line')
+                             if e.get('data-slot-group')==group and e.get('data-slot-dimension')=='radius' and
+                                e.get('data-dimension-id')==did]
+                    check(any(math.dist(center,point(q))<=EPS for q in real['end_centers']) and
+                          len(raw)==1 and math.dist(tip,raw[0])<=EPS and within(tip,*line)<=EPS and
+                          math.dist(center,outer)>math.dist(center,tip)+EPS and
+                          any(role=='radius-spoke' and equal_span(s,segment([center,tip])) for role,s in already) and
+                          any(role=='leader' and equal_span(s,segment([tip,outer])) for role,s in already),
+                          'R081',code,f'{group}: radius annotation is not a straight radial spoke through the arc center')
+
         for row in p.get('hole_rows',[]):
             ax=ROLES[row['orientation']]; ix=1 if ax=='H' else 0
             h=[point(q) for q in row['centers']];w=segment(row['axis_segment'])
