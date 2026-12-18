@@ -20,6 +20,12 @@ with tempfile.TemporaryDirectory() as d:
         s=load(out,name)
         assert [g.get("id") for g in s]==groups
         assert [s.get("width"),s.get("height"),s.get("viewBox")]==["210mm","297mm","0 0 210 297"]
+        if name in {"Auxiliary","TechDraw"}:
+            aux=next(g for g in s if g.get("id")=="auxiliary-fields")
+            rules={float(e.get("y1")):float(e.get("stroke-width"))
+                   for e in aux.iter(f"{{{SVG}}}line")
+                   if e.get("y1")==e.get("y2") and e.get("x1")=="0.423" and e.get("x2")=="25.315"}
+            assert rules[278.426]==.169 and rules[284.438]==.381
         keys=[e.get(edit) for e in s.iter() if e.get(edit)]
         for el in s.iter(f"{{{SVG}}}line"):
             assert not (float(el.get("y1"))==259.08 and float(el.get("y2"))==259.08), "Material cell must have no short rule."
