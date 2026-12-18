@@ -1,0 +1,21 @@
+# FreeCAD TechDraw | A4 竖版项目图框
+
+以 PM120（4302）项目实发 PDF 的 A4 竖版为样本，按 210 × 297 mm 定位。保留图框、左侧档案与会签栏、底部署名/更改记录、产品型号、材料、阶段标记、重量、比例和页码。不是从通用 CAXA 底稿改字；不携带样图中的零件视图、图号、人员、签字或日期。
+
+## 使用
+在 FreeCAD 选择 **TechDraw → 使用模板插入页面**，打开 `svg/A4_Portrait_TechDraw.svg`。显示图框，并可用可编辑文本标记或模板对象的 **Editable Texts** 改字段。默认图名、图号、签审、材料等留空；页码与比例是可改的初始值，不自动与视图比例或页数联动。章签、尺寸线、粗糙度等属于项目内容，不放在图框里。项目 PDF 使用的是长仿宋风格；若本机装有 HYSWLongFangSong，模板优先使用它，否则使用本机中文字体，字形可能和参考略有差别。打印选实际大小，不要缩放到纸张；原稿外框接近纸边，设备不支持无边距时可优先交付 PDF。
+
+## 改哪里
+| 内容 | 源文件 | 单独输出 |
+| --- | --- | --- |
+| 纸边、内框 | `drawing_frame.py` | `A4_Portrait_Frame.svg` |
+| 底部标题栏和更改格 | `title_block.py` | `A4_Portrait_TitleBlock.svg` |
+| 左侧归档、会签和外页码 | `auxiliary_fields.py` | `A4_Portrait_Auxiliary.svg` |
+| 三件合成 | `generate.py` | `A4_Portrait_TechDraw.svg` |
+
+各组件共享 A4 左上角坐标，便于叠合；标题栏独立版保留完整边，组合版避免重复绘制外框边。公司名称也可编辑。用 `python3 generate.py` 重新生成全部文件，不需要第三方 Python 包。用 `python3 generate.py --values example-fields.json --out example-output` 可生成带示范资料的另一套图框，避免覆盖原件。请勿把实名签审或实际项目图样提交到公开仓库。
+
+## 检查
+`python3 test_templates.py` 校验纸张尺寸、模块分离、字段唯一性和示范值转义。已用 FreeCAD 1.0.0 读取组合模板，识别 58 个可编辑字段，并写入带中文的零件名和图号验证。
+
+本次仅做 A4 竖版。A0–A3 应分别核对对应幅面的项目图样，不直接等比放大。
