@@ -12,6 +12,7 @@ from uuid import uuid4
 from release_gate import validate_release
 from release_snapshot import Snapshot, SnapshotError, sha
 from visual_clearance import audit as audit_ink
+from line_readback import inspect as audit_lines
 
 def _native(root, python):
     gate=Path(__file__).with_name('freecad_native_gate.py')
@@ -33,12 +34,12 @@ def _pdf(svg,pdf):
     return audit(svg,pdf,required_fonts=want)
 
 def qualify(snapshot, freecad_python, *, _ink=audit_ink, _native_check=_native, _pdf_check=_pdf,
-            _geometry=validate_release):
+            _geometry=validate_release, _line_check=audit_lines):
     """Internal test hooks are not exposed as CLI options."""
     root=snapshot.frozen
     out={'passed':False,'run_id':str(uuid4()),'checked_at_utc':datetime.now(timezone.utc).isoformat(),
          'snapshot_id':snapshot.content_id,'artifacts_sha256':snapshot.hashes,
-         'sheet_ids':snapshot.pages,'geometry':{},'svg_ink':{},'pdf_readback':{},'native_readback':{}}
+         'sheet_ids':snapshot.pages,'geometry':{},'line_styles':{},'svg_ink':{},'pdf_readback':{},'native_readback':{}}
     out['gate_code_sha256']={p.name:sha(p) for p in sorted(Path(__file__).parent.glob('*.py')) if not p.name.startswith('test_')}
     # Early failures block publication rather than copying a previous successful report.
     stage='geometry'
@@ -52,6 +53,9 @@ def qualify(snapshot, freecad_python, *, _ink=audit_ink, _native_check=_native, 
         for name in snapshot.pages:
             svg=root/'SVG'/f'{name}.svg'
             pdf=root/'PDF'/f'{name}.pdf'
+            stage='line_styles'
+            style=_line_check(svg);out[stage][name]=style
+            if style.get('passed') is not True:raise SnapshotError(f'{name}: generated line type or thickness failed')
             stage='svg_ink'
             v=_ink(svg);out[stage][name]=v
             if v.get('passed') is not True or v.get('svg_sha256')!=snapshot.hashes[f'SVG/{name}.svg']:
