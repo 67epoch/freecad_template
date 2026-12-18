@@ -1,3 +1,3 @@
 # freecad_template
 
-[FreeCAD TechDraw 模板：A1–A3 横版、A4 竖版](techdraw/)
+[FreeCAD TechDraw 图框与材料明细表](techdraw/)

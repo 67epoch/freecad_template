@@ -25,3 +25,19 @@ A1、A2、A3 横版共用已经校订的 A4 竖版标题栏和图框边距。图
     python3 tools/verified_preview.py --svg templates/A3/A3_Landscape_TechDraw.svg
 
 生成器只用 Python 标准库。--title-anchor 以纸张左下为基准，只作用于指定幅面的标题栏。另存测试或自定义版本时使用 --out，避免覆盖仓库内的出图模板。
+
+## 装配图材料明细表（BOM）
+
+按项目总装图的格式：底部表头，序号 1 靠近标题栏，后续记录向上排。列为 **序号、代号、名称、数量、材料、重量（单件、总计）、备注**。以下两个现成文件在 templates/BOM/：
+
+- **BOM_12rows.svg**：独立明细表。已有工程图时，选中工程图页面，用 TechDraw 的「插入 SVG 符号」插入，比例设为 1:1，再移到标题栏上方；通过符号的 Editable Texts 修改。
+- **A4_Portrait_BOM_TechDraw.svg**：带 12 行明细表的 A4 组合页。新建工程图时直接当作页面模板插入，明细表已贴在标题栏上方，可编辑表格内容。普通 A1–A4 空白图框不受影响。
+
+明细表宽 179.240 mm，不随纸幅放大；每个数据行 7 mm，文字是 3.5 mm 汉仪长仿宋体。横向和纵向均按格居中。重量栏按项目约定统一填 kg，预设模板不自动推算总计，也不从装配模型自动提取物料。长代号、名称或备注应留意栏宽，生成器不会擅自缩字。序号未填写时按 CSV 从第 1 项向上排；其他未填值留空。
+
+用同一个生成入口调整行数或导入 CSV（UTF-8，Excel 导出的带 BOM 文件也可读）：
+
+    python3 src/generate.py --format A3 --bom-rows 12 --out /tmp/bom_a3
+    python3 src/generate.py --format A3 --bom-rows 12 --bom-csv examples/bom-demo.csv --out /tmp/bom_a3
+
+输出会同时包含独立 BOM SVG 和指定幅面的 BOM 组合 SVG。若行数超出内框，生成器会报错，请另起图页或用更大的纸幅。CSV 示例是虚构内容，不含项目明细。
