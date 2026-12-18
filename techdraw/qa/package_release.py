@@ -46,7 +46,11 @@ def main():
                 z.write(f,fn)
             z.writestr('出图门禁.json',json.dumps(verify,ensure_ascii=False,indent=2)+'\n')
             # Include the tested gate in each package so it can be rerun independently.
-            for f in sorted(Path(__file__).parent.glob('*.py')):z.write(f,'门禁源码/'+f.name)
+            qa_dir=Path(__file__).resolve().parent
+            for f in sorted(qa_dir.glob('*.py')):z.write(f,'门禁源码/techdraw/qa/'+f.name)
+            for rel in ('qa/README.md','requirements/render_note.py','requirements/README.md'):
+                supporting=qa_dir.parent/rel
+                if supporting.is_file():z.write(supporting,'门禁源码/techdraw/'+rel)
         # Link rather than replace, preserving a concurrently created destination.
         os.link(trial,dest)
     finally:
