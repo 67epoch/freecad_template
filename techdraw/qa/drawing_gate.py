@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import re
 from itertools import combinations
-from slot_checks import setup, outline_probes, axis_covers, dimension_status
+from slot_checks import setup, outline_probes, axis_covers, dimension_status, quantity_ok
 
 EPS = .05
 AXIS_OVERHANG = .5
@@ -131,6 +131,8 @@ def validate(data, artifact_root=None):
                 groups.setdefault(slot['dimension_group'],[]).append(slot)
             for group,items in groups.items():
                 local_dims=[d for d in v['dimensions'] if d.get('slot_group')==group]
+                check(quantity_ok([d.get('label','') for d in local_dims if d.get('slot_role')=='quantity'],len(items)),
+                      'QA079',where,f'{group}: shared identical-slot dimension group must be marked {len(items)}处')
                 for slot in items:
                     for role,good in dimension_status(slot,len(items)).items():
                         check(good,'QA077',where,f'{group}: wrong {role} for model-derived slot')
