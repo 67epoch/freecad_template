@@ -1,37 +1,37 @@
-﻿id,name,qh_519,width_mm,screen,print_color,style,plot,rule,solidworks,aliases
-SHEET-FRAME,纸边与图框,NX170,,#f6f8fc,#000000,Continuous,True,独立图框；保留批准模板的粗细线和装订边。,Sheet Format,
-SHEET-TITLE,标题栏,NX170,,#f6f8fc,#000000,Continuous,True,仅单位、图号、比例、日期、签审等标题栏信息；保留批准版线宽。,Sheet Format,
-SHEET-ARCHIVE,档案与附加栏,NX170,,#f6f8fc,#000000,Continuous,True,保留底图登记号下先细后粗。,Sheet Format,
-SHEET-ZONE,图幅分区,NX170,0.18,#f6f8fc,#000000,Continuous,True,仅在采用分区版本时添加分区标记。,Sheet Format,
-GEOM-VISIBLE,可见轮廓,0,0.4,#f6f8fc,#000000,Continuous,True,仅由实体或真实视图投影生成，禁止与虚线重复。,Visible Edges,
-GEOM-HIDDEN,不可见轮廓,03,0.18,#ff6874,#000000,ACAD_ISO02W100,True,仅在解释内部特征有用时显示。,Hidden Edges,
-GEOM-TANGENT,切线与过渡线,04,0.18,#f7d54b,#000000,Continuous,True,非真实边界，不冒充外轮廓。,Tangent Edges,
-GEOM-FINE,一般细实线,04,0.18,#f7d54b,#000000,Continuous,True,局部轮廓、过渡或通用细实线；有专用层时优先用专用层。,,
-GEOM-CENTER,中心线和圆心,02,0.18,#39ddec,#000000,CENTER2,True,对称轴、孔中心及分布圆同层；中心线点画，短圆心十字可为细实线。,Centerline,GEOM-CENTERMARK
-GEOM-PHANTOM,双点画参考轮廓,05,0.18,#eb7df0,#000000,PHANTOM2,True,邻接件、活动极限位置、参考外廓；不用于虚拟孔或一般隐藏边。,Alternate Position View,
-GEOM-HATCH,剖面填充,04,0.18,#f7d54b,#000000,Continuous,True,仅真实剖切材料，孔洞保持空白。,Area Hatch/Fill,
-GEOM-BREAK,断裂与局部剖边界,04,0.18,#f7d54b,#000000,Continuous,True,波浪或折断形状由几何表示，不用普通虚线替代。,Break View,
-VIEW-CUT,剖切线与箭头,06,0.4,#f6f8fc,#000000,CENTER2,True,只在对应剖视存在时使用；端部及箭头单独处理。,Section Line,
-VIEW-BOUNDARY,详图与局部视图边界,04,0.18,#f7d54b,#000000,Continuous,True,仅局部放大范围或明确的局部视图边界。,Detail Circle,
-VIEW-LABEL,视图名称与比例,07,0.18,#f7d54b,#000000,Continuous,True,视图标签、剖视编号、单独比例。,View Labels,
-DIMENSIONS,尺寸标注,01 + 07,0.18,#38e28d,#000000,Continuous,True,所有尺寸的线、界线、箭头、数字、直径/半径符号、尺寸公差与孔标注放同一层；一般文字或独立几何公差不要混入。,Dimensions,DIM-LINE;DIM-EXTENSION;DIM-LEADER;DIM-TEXT;DIM-ORDINATE;DIM-THREAD;DIM-FIT
-ANN-TEXT,一般文字,07,0.18,#f7d54b,#000000,Continuous,True,单位、图样说明等；不放尺寸值或工艺专类。,Note,
-ANN-REQUIREMENT,技术要求,07,0.18,#f7d54b,#000000,Continuous,True,仅列已确认的设计和验收要求。,Note,
-PROC-METHOD,加工方法与工序说明,07,0.18,#ffaa67,#000000,Continuous,True,加工、装夹、清理等说明；不是表面粗糙度符号。,Note,
-PROC-HEAT,热处理及硬度,07,0.18,#ffaa67,#000000,Continuous,True,经确认的处理方法、硬度和深度。,,
-PROC-COAT,涂装与表面处理,07,0.18,#ffaa67,#000000,Continuous,True,工艺材料、颜色或处理区域；与粗糙度分开。,,
-PROC-BEND,钣金折弯,07,0.18,#ffaa67,#000000,Continuous,True,折弯线、折弯角度、半径和说明同层；展开中的折弯线按对象用点画线，不当作轮廓边。,Bend Notes,PROC-BEND-LINE
-SYM-ROUGHNESS,表面结构与粗糙度,06,0.4,#f6f8fc,#000000,Continuous,True,仅在明确数值及加工要求后标注。,Surface Finish,
-WELD-SYMBOLS,焊接标注,01 + 06,0.4,#f6f8fc,#000000,Continuous,True,焊缝符号、箭头、基准线、参数和附注统一在本层；主符号0.40 mm、引线及基准线0.18 mm按对象设置，不再拆层。,Weld Symbols,SYM-WELD;SYM-WELD-LINE
-SYM-GDT,几何公差框,06,0.4,#f6f8fc,#000000,Continuous,True,公差类型、值和基准按确认的设计定义。,Geometric Tolerance,
-SYM-DATUM,基准标识与基准目标,06,0.4,#f6f8fc,#000000,Continuous,True,连接到真实表面、轴线或目标区。,Datum Feature/Datum Target,
-SYM-BALLOON,零部件序号,06,0.4,#f6f8fc,#000000,Continuous,True,装配图气泡与明细表一致，不放入普通文字层。,Balloon,
-SYM-EDGE,边缘与去毛刺标记,06,0.4,#f6f8fc,#000000,Continuous,True,只标实际已指定的边缘状态。,,
-SYM-PROJECT,投影识别符号,06,0.5,#f6f8fc,#000000,Continuous,True,与实际第一角或第三角布局一致。,,
-TAB-BOM,材料明细表,04,0.18,#f7d54b,#000000,Continuous,True,明细表的格线、表头、数据同层；表框粗细由表格规范控制，不混入通用文字。,Bill of Materials,TAB-BOM-GRID;TAB-BOM-TEXT
-TAB-REV,更改表,NX170,0.18,#f6f8fc,#000000,Continuous,True,使用标题栏内置更改区时仍随标题栏；独立更改表用此层。,Revision Table,
-TAB-HOLE,孔表及坐标表,07,0.18,#38e28d,#000000,Continuous,True,与孔编号、基准零点可追溯。,Hole Table,
-ASSEMBLY-COMPONENT,装配部件显示,0,0.4,#f6f8fc,#000000,Continuous,True,只在需要独立控制部件时派生；不把同一轮廓重复分层。,Component Line Font,
-REVIEW-COMMENT,审阅批注，不打印,Defpoints,0.18,#84aaff,,Continuous,False,默认关闭，不输出到打印 PDF；重要制造限制应同时进入技术要求。,,
-AUX-CONSTRUCT,构造与定位辅助，不打印,Defpoints,0.18,#84aaff,,Continuous,False,构图、辅助草线和临时测量，不用于发图。,,
-AUX-PROJECTION,正投影对齐辅助，不打印,Defpoints,0.18,#84aaff,,Continuous,False,布置视图辅助，不用于打印。,,
+﻿id,name,qh_519,width_mm,screen,print_color,style,plot,rule,solidworks,aliases,screen_light
+SHEET-FRAME,纸边与图框,NX170,,#CEE1F5,#000000,Continuous,True,独立图框；保留批准模板的粗细线和装订边。,Sheet Format,,#69737D
+SHEET-TITLE,标题栏,NX170,,#FFF3D2,#000000,Continuous,True,仅单位、图号、比例、日期、签审等标题栏信息；保留批准版线宽。,Sheet Format,,#757061
+SHEET-ARCHIVE,档案与附加栏,NX170,,#C9B6FF,#000000,Continuous,True,保留底图登记号下先细后粗。,Sheet Format,,#776B96
+SHEET-ZONE,图幅分区,NX170,0.18,#9DCDD7,#000000,Continuous,True,仅在采用分区版本时添加分区标记。,Sheet Format,,#59757B
+GEOM-VISIBLE,可见轮廓,0,0.4,#FFFFFF,#000000,Continuous,True,仅由实体或真实视图投影生成，禁止与虚线重复。,Visible Edges,,#707070
+GEOM-HIDDEN,不可见轮廓,03,0.18,#FF6E70,#000000,ACAD_ISO02W100,True,仅在解释内部特征有用时显示。,Hidden Edges,,#BA5052
+GEOM-TANGENT,切线与过渡线,04,0.18,#E7BE75,#000000,Continuous,True,非真实边界，不冒充外轮廓。,Tangent Edges,,#866E44
+GEOM-FINE,一般细实线,04,0.18,#C8DD8B,#000000,Continuous,True,局部轮廓、过渡或通用细实线；有专用层时优先用专用层。,,,#6A754A
+GEOM-CENTER,中心线和圆心,02,0.18,#4CE4FF,#000000,CENTER2,True,对称轴、孔中心及分布圆同层；中心线点画，短圆心十字可为细实线。,Centerline,GEOM-CENTERMARK,#297B8A
+GEOM-PHANTOM,双点画参考轮廓,05,0.18,#F08CE9,#000000,PHANTOM2,True,邻接件、活动极限位置、参考外廓；不用于虚拟孔或一般隐藏边。,Alternate Position View,,#9C5B97
+GEOM-HATCH,剖面填充,04,0.18,#EBD552,#000000,Continuous,True,仅真实剖切材料，孔洞保持空白。,Area Hatch/Fill,,#7D712B
+GEOM-BREAK,断裂与局部剖边界,04,0.18,#F0AA89,#000000,Continuous,True,波浪或折断形状由几何表示，不用普通虚线替代。,Break View,,#926854
+VIEW-CUT,剖切线与箭头,06,0.4,#FF9C43,#000000,CENTER2,True,只在对应剖视存在时使用；端部及箭头单独处理。,Section Line,,#A1622A
+VIEW-BOUNDARY,详图与局部视图边界,04,0.18,#BDBCFC,#000000,Continuous,True,仅局部放大范围或明确的局部视图边界。,Detail Circle,,#6E6D92
+VIEW-LABEL,视图名称与比例,07,0.18,#A3B9FF,#000000,Continuous,True,视图标签、剖视编号、单独比例。,View Labels,,#63719C
+DIMENSIONS,尺寸标注,01 + 07,0.18,#54F087,#000000,Continuous,True,所有尺寸的线、界线、箭头、数字、直径/半径符号、尺寸公差与孔标注放同一层；一般文字或独立几何公差不要混入。,Dimensions,DIM-LINE;DIM-EXTENSION;DIM-LEADER;DIM-TEXT;DIM-ORDINATE;DIM-THREAD;DIM-FIT,#2D7F48
+ANN-TEXT,一般文字,07,0.18,#F0E482,#000000,Continuous,True,单位、图样说明等；不放尺寸值或工艺专类。,Note,,#787241
+ANN-REQUIREMENT,技术要求,07,0.18,#FFAC75,#000000,Continuous,True,仅列已确认的设计和验收要求。,Note,,#966545
+PROC-METHOD,加工方法与工序说明,07,0.18,#FFD767,#000000,Continuous,True,加工、装夹、清理等说明；不是表面粗糙度符号。,Note,,#857036
+PROC-HEAT,热处理及硬度,07,0.18,#FF7B58,#000000,Continuous,True,经确认的处理方法、硬度和深度。,,,#B2563E
+PROC-COAT,涂装与表面处理,07,0.18,#75E4CC,#000000,Continuous,True,工艺材料、颜色或处理区域；与粗糙度分开。,,,#3F7B6E
+PROC-BEND,钣金折弯,07,0.18,#FDB6D2,#000000,Continuous,True,折弯线、折弯角度、半径和说明同层；展开中的折弯线按对象用点画线，不当作轮廓边。,Bend Notes,PROC-BEND-LINE,#8E6676
+SYM-ROUGHNESS,表面结构与粗糙度,06,0.4,#E9ABFF,#000000,Continuous,True,仅在明确数值及加工要求后标注。,Surface Finish,,#896596
+WELD-SYMBOLS,焊接标注,01 + 06,0.4,#FF8FCA,#000000,Continuous,True,焊缝符号、箭头、基准线、参数和附注统一在本层；主符号0.40 mm、引线及基准线0.18 mm按对象设置，不再拆层。,Weld Symbols,SYM-WELD;SYM-WELD-LINE,#A15A7F
+SYM-GDT,几何公差框,06,0.4,#A692FF,#000000,Continuous,True,公差类型、值和基准按确认的设计定义。,Geometric Tolerance,,#7466B2
+SYM-DATUM,基准标识与基准目标,06,0.4,#87D5FF,#000000,Continuous,True,连接到真实表面、轴线或目标区。,Datum Feature/Datum Target,,#4C778F
+SYM-BALLOON,零部件序号,06,0.4,#A8F27C,#000000,Continuous,True,装配图气泡与明细表一致，不放入普通文字层。,Balloon,,#567B3F
+SYM-EDGE,边缘与去毛刺标记,06,0.4,#FFD3AC,#000000,Continuous,True,只标实际已指定的边缘状态。,,,#856E59
+SYM-PROJECT,投影识别符号,06,0.5,#9DE4FF,#000000,Continuous,True,与实际第一角或第三角布局一致。,,,#527785
+TAB-BOM,材料明细表,04,0.18,#80E2A3,#000000,Continuous,True,明细表的格线、表头、数据同层；表框粗细由表格规范控制，不混入通用文字。,Bill of Materials,TAB-BOM-GRID;TAB-BOM-TEXT,#467C5A
+TAB-REV,更改表,NX170,0.18,#FFCF9F,#000000,Continuous,True,使用标题栏内置更改区时仍随标题栏；独立更改表用此层。,Revision Table,,#856C53
+TAB-HOLE,孔表及坐标表,07,0.18,#78DBD8,#000000,Continuous,True,与孔编号、基准零点可追溯。,Hole Table,,#437B79
+ASSEMBLY-COMPONENT,装配部件显示,0,0.4,#E4EAF0,#000000,Continuous,True,只在需要独立控制部件时派生；不把同一轮廓重复分层。,Component Line Font,,#6D7073
+REVIEW-COMMENT,审阅批注，不打印,Defpoints,0.18,#789EFF,,Continuous,False,默认关闭，不输出到打印 PDF；重要制造限制应同时进入技术要求。,,,#5570B5
+AUX-CONSTRUCT,构造与定位辅助，不打印,Defpoints,0.18,#B2AFC8,,Continuous,False,构图、辅助草线和临时测量，不用于发图。,,,#727080
+AUX-PROJECTION,正投影对齐辅助，不打印,Defpoints,0.18,#98BEC8,,Continuous,False,布置视图辅助，不用于打印。,,,#5E767C

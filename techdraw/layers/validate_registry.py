@@ -7,6 +7,9 @@ def main():
     assert re.fullmatch(r"\d+\.\d+\.\d+",r["version"])
     layers=r["layers"];keys=[x["id"] for x in layers]
     assert len(keys)==len(set(keys))
+    for profile in ("screen","screen_light"):
+        assert len({el[profile].lower() for el in layers})==len(layers)
+        assert all(re.fullmatch(r"#[0-9a-fA-F]{6}",el[profile]) for el in layers)
     for el in layers:
         assert re.fullmatch(r"[A-Z]+(?:-[A-Z]+)*",el["id"])
         assert el["style"] in r["line_types"]

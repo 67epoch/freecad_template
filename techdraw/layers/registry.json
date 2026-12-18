@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "units": "mm",
   "profiles": {
     "print": {
@@ -7,6 +7,9 @@
     },
     "screen": {
       "description": "color-coded against a dark background; non-plot layers initially off"
+    },
+    "screen_light": {
+      "description": "distinct dark screen colors for the white FreeCAD review page; not an output profile"
     }
   },
   "line_types": {
@@ -36,468 +39,504 @@
       "name": "纸边与图框",
       "qh_519": "NX170",
       "width_mm": null,
-      "screen": "#f6f8fc",
+      "screen": "#CEE1F5",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "独立图框；保留批准模板的粗细线和装订边。",
       "solidworks": "Sheet Format",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#69737D"
     },
     {
       "id": "SHEET-TITLE",
       "name": "标题栏",
       "qh_519": "NX170",
       "width_mm": null,
-      "screen": "#f6f8fc",
+      "screen": "#FFF3D2",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "仅单位、图号、比例、日期、签审等标题栏信息；保留批准版线宽。",
       "solidworks": "Sheet Format",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#757061"
     },
     {
       "id": "SHEET-ARCHIVE",
       "name": "档案与附加栏",
       "qh_519": "NX170",
       "width_mm": null,
-      "screen": "#f6f8fc",
+      "screen": "#C9B6FF",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "保留底图登记号下先细后粗。",
       "solidworks": "Sheet Format",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#776B96"
     },
     {
       "id": "SHEET-ZONE",
       "name": "图幅分区",
       "qh_519": "NX170",
       "width_mm": 0.18,
-      "screen": "#f6f8fc",
+      "screen": "#9DCDD7",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "仅在采用分区版本时添加分区标记。",
       "solidworks": "Sheet Format",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#59757B"
     },
     {
       "id": "GEOM-VISIBLE",
       "name": "可见轮廓",
       "qh_519": "0",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#FFFFFF",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "仅由实体或真实视图投影生成，禁止与虚线重复。",
       "solidworks": "Visible Edges",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#707070"
     },
     {
       "id": "GEOM-HIDDEN",
       "name": "不可见轮廓",
       "qh_519": "03",
       "width_mm": 0.18,
-      "screen": "#ff6874",
+      "screen": "#FF6E70",
       "print_color": "#000000",
       "style": "ACAD_ISO02W100",
       "plot": true,
       "rule": "仅在解释内部特征有用时显示。",
       "solidworks": "Hidden Edges",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#BA5052"
     },
     {
       "id": "GEOM-TANGENT",
       "name": "切线与过渡线",
       "qh_519": "04",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#E7BE75",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "非真实边界，不冒充外轮廓。",
       "solidworks": "Tangent Edges",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#866E44"
     },
     {
       "id": "GEOM-FINE",
       "name": "一般细实线",
       "qh_519": "04",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#C8DD8B",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "局部轮廓、过渡或通用细实线；有专用层时优先用专用层。",
       "solidworks": "",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#6A754A"
     },
     {
       "id": "GEOM-CENTER",
       "name": "中心线和圆心",
       "qh_519": "02",
       "width_mm": 0.18,
-      "screen": "#39ddec",
+      "screen": "#4CE4FF",
       "print_color": "#000000",
       "style": "CENTER2",
       "plot": true,
       "rule": "对称轴、孔中心及分布圆同层；中心线点画，短圆心十字可为细实线。",
       "solidworks": "Centerline",
-      "aliases": "GEOM-CENTERMARK"
+      "aliases": "GEOM-CENTERMARK",
+      "screen_light": "#297B8A"
     },
     {
       "id": "GEOM-PHANTOM",
       "name": "双点画参考轮廓",
       "qh_519": "05",
       "width_mm": 0.18,
-      "screen": "#eb7df0",
+      "screen": "#F08CE9",
       "print_color": "#000000",
       "style": "PHANTOM2",
       "plot": true,
       "rule": "邻接件、活动极限位置、参考外廓；不用于虚拟孔或一般隐藏边。",
       "solidworks": "Alternate Position View",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#9C5B97"
     },
     {
       "id": "GEOM-HATCH",
       "name": "剖面填充",
       "qh_519": "04",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#EBD552",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "仅真实剖切材料，孔洞保持空白。",
       "solidworks": "Area Hatch/Fill",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#7D712B"
     },
     {
       "id": "GEOM-BREAK",
       "name": "断裂与局部剖边界",
       "qh_519": "04",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#F0AA89",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "波浪或折断形状由几何表示，不用普通虚线替代。",
       "solidworks": "Break View",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#926854"
     },
     {
       "id": "VIEW-CUT",
       "name": "剖切线与箭头",
       "qh_519": "06",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#FF9C43",
       "print_color": "#000000",
       "style": "CENTER2",
       "plot": true,
       "rule": "只在对应剖视存在时使用；端部及箭头单独处理。",
       "solidworks": "Section Line",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#A1622A"
     },
     {
       "id": "VIEW-BOUNDARY",
       "name": "详图与局部视图边界",
       "qh_519": "04",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#BDBCFC",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "仅局部放大范围或明确的局部视图边界。",
       "solidworks": "Detail Circle",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#6E6D92"
     },
     {
       "id": "VIEW-LABEL",
       "name": "视图名称与比例",
       "qh_519": "07",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#A3B9FF",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "视图标签、剖视编号、单独比例。",
       "solidworks": "View Labels",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#63719C"
     },
     {
       "id": "DIMENSIONS",
       "name": "尺寸标注",
       "qh_519": "01 + 07",
       "width_mm": 0.18,
-      "screen": "#38e28d",
+      "screen": "#54F087",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "所有尺寸的线、界线、箭头、数字、直径/半径符号、尺寸公差与孔标注放同一层；一般文字或独立几何公差不要混入。",
       "solidworks": "Dimensions",
-      "aliases": "DIM-LINE;DIM-EXTENSION;DIM-LEADER;DIM-TEXT;DIM-ORDINATE;DIM-THREAD;DIM-FIT"
+      "aliases": "DIM-LINE;DIM-EXTENSION;DIM-LEADER;DIM-TEXT;DIM-ORDINATE;DIM-THREAD;DIM-FIT",
+      "screen_light": "#2D7F48"
     },
     {
       "id": "ANN-TEXT",
       "name": "一般文字",
       "qh_519": "07",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#F0E482",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "单位、图样说明等；不放尺寸值或工艺专类。",
       "solidworks": "Note",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#787241"
     },
     {
       "id": "ANN-REQUIREMENT",
       "name": "技术要求",
       "qh_519": "07",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#FFAC75",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "仅列已确认的设计和验收要求。",
       "solidworks": "Note",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#966545"
     },
     {
       "id": "PROC-METHOD",
       "name": "加工方法与工序说明",
       "qh_519": "07",
       "width_mm": 0.18,
-      "screen": "#ffaa67",
+      "screen": "#FFD767",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "加工、装夹、清理等说明；不是表面粗糙度符号。",
       "solidworks": "Note",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#857036"
     },
     {
       "id": "PROC-HEAT",
       "name": "热处理及硬度",
       "qh_519": "07",
       "width_mm": 0.18,
-      "screen": "#ffaa67",
+      "screen": "#FF7B58",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "经确认的处理方法、硬度和深度。",
       "solidworks": "",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#B2563E"
     },
     {
       "id": "PROC-COAT",
       "name": "涂装与表面处理",
       "qh_519": "07",
       "width_mm": 0.18,
-      "screen": "#ffaa67",
+      "screen": "#75E4CC",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "工艺材料、颜色或处理区域；与粗糙度分开。",
       "solidworks": "",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#3F7B6E"
     },
     {
       "id": "PROC-BEND",
       "name": "钣金折弯",
       "qh_519": "07",
       "width_mm": 0.18,
-      "screen": "#ffaa67",
+      "screen": "#FDB6D2",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "折弯线、折弯角度、半径和说明同层；展开中的折弯线按对象用点画线，不当作轮廓边。",
       "solidworks": "Bend Notes",
-      "aliases": "PROC-BEND-LINE"
+      "aliases": "PROC-BEND-LINE",
+      "screen_light": "#8E6676"
     },
     {
       "id": "SYM-ROUGHNESS",
       "name": "表面结构与粗糙度",
       "qh_519": "06",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#E9ABFF",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "仅在明确数值及加工要求后标注。",
       "solidworks": "Surface Finish",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#896596"
     },
     {
       "id": "WELD-SYMBOLS",
       "name": "焊接标注",
       "qh_519": "01 + 06",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#FF8FCA",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "焊缝符号、箭头、基准线、参数和附注统一在本层；主符号0.40 mm、引线及基准线0.18 mm按对象设置，不再拆层。",
       "solidworks": "Weld Symbols",
-      "aliases": "SYM-WELD;SYM-WELD-LINE"
+      "aliases": "SYM-WELD;SYM-WELD-LINE",
+      "screen_light": "#A15A7F"
     },
     {
       "id": "SYM-GDT",
       "name": "几何公差框",
       "qh_519": "06",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#A692FF",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "公差类型、值和基准按确认的设计定义。",
       "solidworks": "Geometric Tolerance",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#7466B2"
     },
     {
       "id": "SYM-DATUM",
       "name": "基准标识与基准目标",
       "qh_519": "06",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#87D5FF",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "连接到真实表面、轴线或目标区。",
       "solidworks": "Datum Feature/Datum Target",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#4C778F"
     },
     {
       "id": "SYM-BALLOON",
       "name": "零部件序号",
       "qh_519": "06",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#A8F27C",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "装配图气泡与明细表一致，不放入普通文字层。",
       "solidworks": "Balloon",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#567B3F"
     },
     {
       "id": "SYM-EDGE",
       "name": "边缘与去毛刺标记",
       "qh_519": "06",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#FFD3AC",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "只标实际已指定的边缘状态。",
       "solidworks": "",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#856E59"
     },
     {
       "id": "SYM-PROJECT",
       "name": "投影识别符号",
       "qh_519": "06",
       "width_mm": 0.5,
-      "screen": "#f6f8fc",
+      "screen": "#9DE4FF",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "与实际第一角或第三角布局一致。",
       "solidworks": "",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#527785"
     },
     {
       "id": "TAB-BOM",
       "name": "材料明细表",
       "qh_519": "04",
       "width_mm": 0.18,
-      "screen": "#f7d54b",
+      "screen": "#80E2A3",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "明细表的格线、表头、数据同层；表框粗细由表格规范控制，不混入通用文字。",
       "solidworks": "Bill of Materials",
-      "aliases": "TAB-BOM-GRID;TAB-BOM-TEXT"
+      "aliases": "TAB-BOM-GRID;TAB-BOM-TEXT",
+      "screen_light": "#467C5A"
     },
     {
       "id": "TAB-REV",
       "name": "更改表",
       "qh_519": "NX170",
       "width_mm": 0.18,
-      "screen": "#f6f8fc",
+      "screen": "#FFCF9F",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "使用标题栏内置更改区时仍随标题栏；独立更改表用此层。",
       "solidworks": "Revision Table",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#856C53"
     },
     {
       "id": "TAB-HOLE",
       "name": "孔表及坐标表",
       "qh_519": "07",
       "width_mm": 0.18,
-      "screen": "#38e28d",
+      "screen": "#78DBD8",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "与孔编号、基准零点可追溯。",
       "solidworks": "Hole Table",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#437B79"
     },
     {
       "id": "ASSEMBLY-COMPONENT",
       "name": "装配部件显示",
       "qh_519": "0",
       "width_mm": 0.4,
-      "screen": "#f6f8fc",
+      "screen": "#E4EAF0",
       "print_color": "#000000",
       "style": "Continuous",
       "plot": true,
       "rule": "只在需要独立控制部件时派生；不把同一轮廓重复分层。",
       "solidworks": "Component Line Font",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#6D7073"
     },
     {
       "id": "REVIEW-COMMENT",
       "name": "审阅批注，不打印",
       "qh_519": "Defpoints",
       "width_mm": 0.18,
-      "screen": "#84aaff",
+      "screen": "#789EFF",
       "print_color": null,
       "style": "Continuous",
       "plot": false,
       "rule": "默认关闭，不输出到打印 PDF；重要制造限制应同时进入技术要求。",
       "solidworks": "",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#5570B5"
     },
     {
       "id": "AUX-CONSTRUCT",
       "name": "构造与定位辅助，不打印",
       "qh_519": "Defpoints",
       "width_mm": 0.18,
-      "screen": "#84aaff",
+      "screen": "#B2AFC8",
       "print_color": null,
       "style": "Continuous",
       "plot": false,
       "rule": "构图、辅助草线和临时测量，不用于发图。",
       "solidworks": "",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#727080"
     },
     {
       "id": "AUX-PROJECTION",
       "name": "正投影对齐辅助，不打印",
       "qh_519": "Defpoints",
       "width_mm": 0.18,
-      "screen": "#84aaff",
+      "screen": "#98BEC8",
       "print_color": null,
       "style": "Continuous",
       "plot": false,
       "rule": "布置视图辅助，不用于打印。",
       "solidworks": "",
-      "aliases": ""
+      "aliases": "",
+      "screen_light": "#5E767C"
     }
   ]
 }
