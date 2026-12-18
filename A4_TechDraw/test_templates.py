@@ -1,7 +1,7 @@
 import subprocess,sys,tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from svg_elements import FC,SVG,FONT
+from svg_elements import FC,SVG,FONT,TEXT_HEIGHT
 
 ROOT=Path(__file__).parent
 PREFIX="A4_Portrait_"
@@ -23,7 +23,12 @@ with tempfile.TemporaryDirectory() as d:
         keys=[e.get(edit) for e in s.iter() if e.get(edit)]
         for el in s.iter(f"{{{SVG}}}line"):
             assert not (float(el.get("y1"))==259.08 and float(el.get("y2"))==259.08), "Material cell must have no short rule."
-        assert all(e.get("font-family")==FONT for e in s.iter(f"{{{SVG}}}text"))
+        for e in s.iter(f"{{{SVG}}}text"):
+            assert e.get("font-family")==FONT and float(e.get("font-size")) == TEXT_HEIGHT == 3.5
+            assert e.get("text-anchor")=="middle"
+            x0,y0,x1,y1=map(float,e.get("data-cell").split())
+            assert abs(float(e.get("x"))-(x0+x1)/2)<0.0001
+            assert min(abs(float(e.get("y"))-(y0+y1)/2-3.5*k) for k in (.31,.335))<0.0001
         assert len(keys)==len(set(keys))
         assert (out/f"{PREFIX}{name}.svg").read_bytes()==(ROOT/"svg"/f"{PREFIX}{name}.svg").read_bytes()
     assert FONT=="HYSWLongFangSong"
