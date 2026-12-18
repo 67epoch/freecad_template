@@ -1,0 +1,15 @@
+name: TechDraw regressions
+on:
+  pull_request:
+    paths:
+      - 'AGENTS.md'
+      - 'techdraw/**'
+      - '.github/workflows/techdraw-qa.yml'
+permissions:
+  contents: read
+jobs:
+  drawing-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s techdraw/qa -v
