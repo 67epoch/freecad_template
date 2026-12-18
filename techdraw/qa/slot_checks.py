@@ -1,5 +1,6 @@
 """Paper-space geometry for straight obround slots (not arc/key/open slots)."""
 import math
+import re
 
 def _pt(q):
     if not isinstance(q,(tuple,list)) or len(q)!=2 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in q):
@@ -26,9 +27,29 @@ def axis_covers(line,m,d,w,*,tol=.05):
     return (all(abs(_dot(e,normal))<=tol for e in ends)
             and ab[0]<=-w+tol and ab[1]>=w-tol)
 
-def axes_status(slot, major, minor,*,overhang=.5):
+def axes_status(slot, major, cap_a, cap_b, *, overhang=.5):
+    """The shared major line plus one transverse cross at EACH arc center."""
     a,b,r,w,m,u,v=setup(slot)
-    return axis_covers(major,m,u,w/2+r+overhang),axis_covers(minor,m,v,r+overhang)
+    return (axis_covers(major,m,u,w/2+r+overhang),
+            axis_covers(cap_a,a,v,r+overhang),
+            axis_covers(cap_b,b,v,r+overhang))
+
+def dimension_status(slot, slots_in_group=1):
+    """Compare source-style display values against physical overall dimensions."""
+    _,_,r,span,_,_,_=setup(slot)
+    scale=slot['model_scale']
+    if isinstance(scale,bool) or not isinstance(scale,(int,float)) or not math.isfinite(scale) or scale<=0:
+        raise ValueError('slot drawing scale must be positive')
+    pat=r'(?:\d+(?:\.\d+)?|\.\d+)'
+    result={}
+    for kind,value in [('length',(span+2*r)/scale),('width',2*r/scale)]:
+        label=slot[kind+'_label'].strip()
+        result[kind]=bool(re.fullmatch(pat,label)) and abs(float(label)-value)<=.02
+    tag=re.fullmatch(rf'(?:(\d+)\s*[×xX]\s*)?R(?:\s*({pat}))?',slot['radius_label'].strip())
+    result['radius']=bool(tag) and (
+        int(tag[1])==2*slots_in_group if tag[1] else slots_in_group==1
+    ) and (not tag[2] or abs(float(tag[2])-r/scale)<=.02)
+    return result
 
 def outline_probes(slot):
     """Sample the two half-circular ends and the interior of both tangent straights."""
