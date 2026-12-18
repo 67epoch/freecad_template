@@ -1,16 +1,15 @@
 {
   "unit": "mm",
-  "sheet_size": [
-    841,
-    594
-  ],
   "page_origin": "lower_left",
   "x_axis": "right",
   "y_axis": "up",
-  "basis": "Approved A4 frame and fixed title block; left strip reflowed for this sheet",
+  "sheet_size": [
+    594,
+    420
+  ],
   "title_block": {
     "lower_left": [
-      656.315,
+      409.315,
       5.62
     ],
     "width": 179.24,

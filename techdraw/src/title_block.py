@@ -1,6 +1,7 @@
 """Bottom-right title block, independent of the paper frame and archive boxes."""
 from svg_elements import node,line as svg_line,cell_text,THICK,TEXT_HEIGHT
-from drawing_frame import DRAWING,H,W
+from formats import A4_FRAME as DRAWING, A4_SIZE
+W,H=A4_SIZE
 from paper_coordinates import shift_from_paper
 from math import isfinite
 

@@ -5,12 +5,15 @@ from pathlib import Path
 import re
 from subprocess import check_output, run
 from tempfile import TemporaryDirectory
+import sys
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"src"))
 from svg_elements import FONT
 from xml.etree import ElementTree as ET
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--svg",type=Path,default=Path(__file__).parent/"svg/A4_Portrait_TechDraw.svg")
+    p.add_argument("--svg",type=Path,default=ROOT/"templates/A4/A4_Portrait_TechDraw.svg")
     p.add_argument("--out",type=Path,default=Path("verified-previews"))
     p.add_argument("--dpi",type=int,default=210)
     args=p.parse_args()
