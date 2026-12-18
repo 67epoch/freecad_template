@@ -11,7 +11,8 @@ import re
 import xml.etree.ElementTree as ET
 from drawing_gate import (AXIS_OVERHANG, EPS, FEATURE, covers_axis, cross, finite, point, segment, within)
 
-from slot_checks import setup, axes_status, outline_probes, dimension_status, measurement_anchors_ok, quantity_ok
+from slot_checks import setup, axes_status, axis_covers, outline_probes, dimension_status, measurement_anchors_ok, quantity_ok
+from gb_slot_profile import EndSlot, check_group
 
 SVG='{http://www.w3.org/2000/svg}'
 ROLES={'horizontal':'H','vertical':'V'}
@@ -45,6 +46,9 @@ def to_outline(layer):
 
 def axis_role(rows,view,role,wanted):
     return any(v==view and role in roles and equal_span(wanted,s) for s,v,roles in rows)
+
+def dist_paper(slot):
+    return math.dist(*map(point,slot['end_centers']))
 
 def label_key(s):
     return re.sub(r'\s+','',s).replace('x','×').replace('X','×')
@@ -86,6 +90,9 @@ def validate_release(root):
         outlines={}
         for el in layers['GEOM-VISIBLE']:
             outlines.setdefault(el.get('data-view'),[]).extend(to_outline(el))
+        profile=p.get('slot_profile','project-end-crosses')
+        if profile not in {'project-end-crosses','GB-4458.4-fig30'}:raise ValueError('unrecognized slot profile')
+        gb=profile=='GB-4458.4-fig30'
         slot_ids=set();slot_ends={};slot_groups={}
         for sl in p.get('slots',[]):
             si=(sl['view'],sl['id']);a,b,r,w,m,u,v=setup(sl)
@@ -94,10 +101,16 @@ def validate_release(root):
             shapes=outlines.get(sl['view'],[])+outlines.get(None,[])
             check(bool(shapes) and all(min(within(pt,*edge) for edge in shapes)<=.14 for pt in outline_probes(sl)),
                   'R071',code,f'final SVG geometry does not support obround declaration: {si}')
-            x,y,z=axes_status(sl,sl['major_segment'],sl['cap_a_segment'],sl['cap_b_segment'],overhang=AXIS_OVERHANG)
-            check(x,'R072',code,f'slot major axis wrong or short: {si}')
-            check(y and z,'R073',code,f'slot requires one transverse cross at each arc center: {si}')
-            for field,role in [('major_segment','slot-major'),('cap_a_segment','slot-cap-a'),('cap_b_segment','slot-cap-b')]:
+            required_axes=[('major_segment','slot-major')]
+            if gb:
+                check(axis_covers(sl['major_segment'],m,u,w/2+r+AXIS_OVERHANG),
+                      'R072',code,f'slot major axis wrong or short: {si}')
+            else:
+                x,y,z=axes_status(sl,sl['major_segment'],sl['cap_a_segment'],sl['cap_b_segment'],overhang=AXIS_OVERHANG)
+                check(x,'R072',code,f'slot major axis wrong or short: {si}')
+                check(y and z,'R073',code,f'slot requires one transverse cross at each arc center: {si}')
+                required_axes.extend([('cap_a_segment','slot-cap-a'),('cap_b_segment','slot-cap-b')])
+            for field,role in required_axes:
                 check(axis_role(centers,sl['view'],role,segment(sl[field])),'R074',code,f'{si} {role} absent from SVG centerline layer')
             slot_groups.setdefault(sl['dimension_group'],[]).append(sl)
         for group,items in slot_groups.items():
@@ -110,12 +123,43 @@ def validate_release(root):
                     tagged_text.setdefault(kind,[]).append(t)
             for sl in items:
                 for kind,good in dimension_status(sl,len(items)).items():
-                    check(good,'R076',code,f'{group}: displayed {kind} inconsistent with actual total slot geometry')
+                    check(gb or good,'R076',code,f'{group}: displayed {kind} inconsistent with actual total slot geometry')
                     check(tagged.get(kind)==[label_key(sl[kind+'_label'])],'R077',code,
                           f'{group}: expected one independent source-style {kind} label in final SVG')
             members={s['id']:s for s in items}
-            check(quantity_ok(tagged.get('quantity',[]),len(members)),'R082',code,
-                  f'{group}: shared dimension label must identify the {len(members)} physical slots with {len(members)}处')
+            if gb:
+                sl=items[0]
+                reps=sl.get('representatives',{})
+                rep=reps.get('length',sl['id'])
+                qty_text=tagged.get('quantity',[])
+                qty=qty_text[0] if len(qty_text)==1 else None
+                gbslots=[]
+                for x in items:
+                    src=x['source_geometry']
+                    scale=finite(x['model_scale'])
+                    ends=tuple(map(point,src['cad_end_centers_mm']))
+                    check(scale>0 and abs(dist_paper(x)-math.dist(*ends)*scale)<=EPS and
+                          abs(x['radius_mm']-src['cad_radius_mm']*scale)<=EPS,
+                          'R083',code,f'{group}: paper/model dimension mismatch')
+                    gbslots.append(EndSlot(x['id'],ends,(src['cad_radius_mm'],)*2,
+                        src.get('closed_straight_tangents')==2,bool(x.get('basis'))))
+                reasons=check_group(gbslots,representative=rep,overall_label=sl['length_label'],
+                       width_label=sl['width_label'],radius_label=sl['radius_label'],
+                       quantity_label=qty,quantity_target=sl.get('quantity_target'))
+                check(not reasons,'R082',code,f'{group}: {reasons}')
+                if len(items)>1:
+                    t=tagged_text.get('quantity',[])
+                    owner=t[0].get('data-dimension-id') if len(t)==1 else None
+                    guides=[point(list(map(float,re.findall(FLOAT,e.get('data-anchor','')))))
+                        for e in dim.iter(SVG+'line') if owner and e.get('data-dimension-id')==owner
+                        and e.get('data-slot-group')==group and e.get('data-slot-dimension')=='quantity'
+                        and e.get('data-role')=='leader' and e.get('data-anchor')]
+                    qa,qb,qr,*_=setup(members[rep])
+                    check(len(guides)==1 and abs(within(guides[0],qa,qb)-qr)<=.10,
+                          'R084',code,f'{group}: quantity leader does not attach to the representative slot')
+            else:
+                check(quantity_ok(tagged.get('quantity',[]),len(members)),'R082',code,
+                      f'{group}: shared dimension label must identify the {len(members)} physical slots with {len(members)}处')
 
             for kind in ('radius','length','width'):
                 sl=items[0]
@@ -191,6 +235,20 @@ def validate_release(root):
         outline=to_outline(layers['GEOM-VISIBLE'])+[s for s,_,_ in centers]
         check(bool(outline) and stat['anchor_count']>0 and stat['max_anchor_gap_mm']<=EPS,'R010',code,'missing or floating CAD anchor evidence')
         lines=[]
+        theoretical=[]
+        if gb:
+            # Permit a theoretical dimension point only if two distinct guide ends
+            # visibly intersect there and the guides return to the modeled outline.
+            guides=[(l.get('data-view'),geometry(l)) for l in dim.iter(SVG+'line')
+                    if l.get('data-role')=='theoretical-profile']
+            for (view,(a,b)),(other,(c,d)) in combinations(guides,2):
+                if view!=other:continue
+                u=(b[0]-a[0],b[1]-a[1]);v=(d[0]-c[0],d[1]-c[1])
+                if abs(u[0]*v[1]-u[1]*v[0])<.03:continue
+                for x,y in ((a,b),(b,a)):
+                    for z,w in ((c,d),(d,c)):
+                        if math.dist(x,z)<=EPS and any(min(within(pt,*edge) for edge in outline)<=.12 for pt in (y,w)):
+                            theoretical.append((view,x))
         anchor_count=0
         for l in dim.iter(SVG+'line'):
             owner=l.get('data-dimension-id')
@@ -200,7 +258,9 @@ def validate_release(root):
             if l.get('data-anchor'):
                 anchor_count+=1
                 q=point(list(map(float,re.findall(FLOAT,l.get('data-anchor')))))
-                check(outline and min(within(q,*s) for s in outline)<=EPS,'R011',code,f'SVG anchor is detached: {q}')
+                check((outline and min(within(q,*s) for s in outline)<=EPS) or
+                      any(v==l.get('data-view') and math.dist(q,t)<=EPS for v,t in theoretical),
+                      'R011',code,f'SVG anchor is detached: {q}')
         check(anchor_count==stat['anchor_count'],'R012',code,f'anchor evidence incomplete: SVG {anchor_count}, CAD {stat["anchor_count"]}')
         crossings=sum(1 for (i,a,b),(j,c,d) in combinations(lines,2) if i!=j and cross(a,b,c,d))
         check(crossings==0 and stat['dimension_crossings']==0,'R021',code,f'{crossings} separate dimension paths cross in SVG')
