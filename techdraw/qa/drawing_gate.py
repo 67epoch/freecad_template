@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import re
 from itertools import combinations
-from slot_checks import setup, outline_probes, axis_covers
+from slot_checks import setup, outline_probes, axis_covers, dimension_status
 
 EPS = .05
 AXIS_OVERHANG = .5
@@ -112,6 +112,7 @@ def validate(data, artifact_root=None):
             slots=v['slots']
             check(bool(slots) or bool(v.get('slots_exclusion_reason')),'QA070',where,'slot review missing')
             slot_ids=set()
+            groups={}
             for slot in slots:
                 sid_slot=slot['id']
                 check(sid_slot not in slot_ids,'QA071',where,f'duplicate slot ID {sid_slot}')
@@ -119,13 +120,22 @@ def validate(data, artifact_root=None):
                 a,b,r,w,m,u,v_axis=setup(slot)
                 check(bool(outline) and all(min(within(q,*edge) for edge in outline)<=.14 for q in outline_probes(slot)),
                       'QA072',where,f'{sid_slot}: projected edges do not form a straight obround')
-                for role,d,ext,code in [('slot-major',u,w/2+r+AXIS_OVERHANG,'QA073'),
-                                        ('slot-minor',v_axis,r+AXIS_OVERHANG,'QA074')]:
+                for role,d,ctr,ext,code in [('slot-major',u,m,w/2+r+AXIS_OVERHANG,'QA073'),
+                                           ('slot-cap-a',v_axis,a,r+AXIS_OVERHANG,'QA074'),
+                                           ('slot-cap-b',v_axis,b,r+AXIS_OVERHANG,'QA076')]:
                     available=[segment(c['segment']) for c in v['centerlines'] if role in c.get('roles',[])]
-                    check(any(axis_covers(line,m,d,ext) for line in available),code,where,f'{sid_slot}: missing/incorrect {role}')
+                    check(any(axis_covers(line,ctr,d,ext) for line in available),code,where,f'{sid_slot}: missing/incorrect {role}')
                 check(not any(min(math.dist(q,a),math.dist(q,b))<=EPS for q in holes),'QA075',where,
                       f'{sid_slot}: slot arc ends must not be counted as holes')
                 holes.append(m)
+                groups.setdefault(slot['dimension_group'],[]).append(slot)
+            for group,items in groups.items():
+                local_dims=[d for d in v['dimensions'] if d.get('slot_group')==group]
+                for slot in items:
+                    for role,good in dimension_status(slot,len(items)).items():
+                        check(good,'QA077',where,f'{group}: wrong {role} for model-derived slot')
+                        check([d.get('label') for d in local_dims if d.get('slot_role')==role]==[slot[role+'_label']],
+                              'QA078',where,f'{group}: expected one source-style {role} label')
             for ax in ('H','V'):
                 for at,span in axis_rows(holes,ax):
                     check(any(covers_axis(c,ax,at,span) for c in centers),'QA031',where,
