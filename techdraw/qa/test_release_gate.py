@@ -27,7 +27,7 @@ class ReleaseRegression(unittest.TestCase):
         out('dimension_audit.json',{'test':dict(anchor_count=1,max_anchor_gap_mm=0,dimension_crossings=0)})
         out('checks_v1.json',dict(checks_version='1.0.0',pages=[dict(code='test',drawing='test',paper_units='mm',origin='upper-left',
             hole_rows=[dict(view='front',orientation='horizontal',centers=[[5,5],[15,5]],axis_segment=[[3,5],[17,5]])],
-            symmetry_axes=[],not_applicable={'symmetry_axes':'示例没有强制对称轴'},repeated_features=[dict(view='front',kind='C',
+            symmetry_axes=[],slots=[],not_applicable={'symmetry_axes':'示例没有强制对称轴','slots':'示例无长圆槽'},repeated_features=[dict(view='front',kind='C',
             value_mm=1,label='2×C1',members=[dict(id='A'),dict(id='B')],basis='independent sample')] )]))
     def alter(self,a,b,code):
         self.svg.write_text(SVG.replace(a,b))
