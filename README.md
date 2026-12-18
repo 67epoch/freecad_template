@@ -1,2 +1,4 @@
 # freecad_template
-FreeCAD的相关资料
+
+- [FreeCAD TechDraw 图框与明细表](techdraw/)
+- [机械工程图分层规则、层表与版本记录](techdraw/layers/)

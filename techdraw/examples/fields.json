@@ -1,0 +1,10 @@
+{
+  "product_model": "DEMO",
+  "part_name": "示例零件",
+  "drawing_number": "DEMO.001",
+  "material_form": "钢板",
+  "scale": "1:2",
+  "total_sheets": "1",
+  "sheet_number": "1",
+  "footer_page": "1"
+}

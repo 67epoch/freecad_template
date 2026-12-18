@@ -1,0 +1,18 @@
+{
+  "unit": "mm",
+  "page_origin": "lower_left",
+  "x_axis": "right",
+  "y_axis": "up",
+  "sheet_size": [
+    841,
+    594
+  ],
+  "title_block": {
+    "lower_left": [
+      656.315,
+      5.62
+    ],
+    "width": 179.24,
+    "height": 69.723
+  }
+}
