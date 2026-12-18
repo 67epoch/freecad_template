@@ -1,6 +1,6 @@
 # FreeCAD TechDraw 出图和门禁
 
-改动工程图、生成器或图层时，先读取 `techdraw/qa/README.md` 和 `techdraw/layers/README.md`。新增零件、装配或图号时，要保留原图图号、页码、几何来源和适用原文；来源不明的项目值登记为待审，不补造数值、工艺、验收要求或标准号。
+改动工程图、生成器或图层时，先读取 `techdraw/出图规则与验收矩阵.md`、`techdraw/qa/README.md` 和 `techdraw/layers/README.md`。新增零件、装配或图号时，要保留原图图号、页码、几何来源和适用原文；来源不明的项目值登记为待审，不补造数值、工艺、验收要求或标准号。
 
 ## 出图规则
 
