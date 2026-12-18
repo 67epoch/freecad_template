@@ -23,7 +23,6 @@ def build(root, values, standalone=False):
     for yy in (277.453,284.395): line(g,a,yy,c,yy)
     for xx in (118.914,134.366): line(g,xx,270.468,xx,284.395)
     for xx in (101.007,106.976,112.945): line(g,xx,277.453,xx,284.395)
-    line(g,113.707,259.080,140.293,259.080)
     def fixed(x,y,s,size=3.1): text(g,x,y,s,size)
     def edit(x,y,key,default="",size=3.35):
         text(g,x,y,values.get(key,default),size,"middle",key)

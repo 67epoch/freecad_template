@@ -21,6 +21,8 @@ with tempfile.TemporaryDirectory() as d:
         assert [g.get("id") for g in s]==groups
         assert [s.get("width"),s.get("height"),s.get("viewBox")]==["210mm","297mm","0 0 210 297"]
         keys=[e.get(edit) for e in s.iter() if e.get(edit)]
+        for el in s.iter(f"{{{SVG}}}line"):
+            assert not (float(el.get("y1"))==259.08 and float(el.get("y2"))==259.08), "Material cell must have no short rule."
         assert all(e.get("font-family")==FONT for e in s.iter(f"{{{SVG}}}text"))
         assert len(keys)==len(set(keys))
         assert (out/f"{PREFIX}{name}.svg").read_bytes()==(ROOT/"svg"/f"{PREFIX}{name}.svg").read_bytes()
