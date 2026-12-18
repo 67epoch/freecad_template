@@ -7,6 +7,7 @@ from dimension_policy import (
     NoPlacement, Obstacle, Placement, PlacementBudgetExceeded, reserve_placement_groups,
 )
 from visual_clearance import line_gap, segment_distance
+from zone_balance import ZonePolicy
 
 CLEARANCE_FLOOR_MM=.32
 ANCHOR_TOL_MM=.05
@@ -82,6 +83,7 @@ class Sheet:
     candidates:dict
     sheet_format:str='A4'
     rebuild_proof:str=''
+    zone_policy:ZonePolicy|None=None
 
 @dataclass(frozen=True)
 class LayoutResult:
@@ -193,6 +195,7 @@ def solve_fallback(meanings,sheets,*,approved_formats=('A4',),clearance_mm=CLEAR
         if set(s.candidates)!=set(expected):raise ValueError(f'{s.id}: lost or unexpected dimension group')
         if len({o.id for o in s.keepouts})!=len(s.keepouts):raise ValueError(f'{s.id}: duplicate obstacle IDs')
         for o in s.keepouts:o.validate()
+        if s.zone_policy:s.zone_policy.validate(expected)
         if sum(map(len,s.candidates.values()))>1500:raise ValueError(f'{s.id}: candidate enumeration is unbounded')
         for a in s.candidates.values():
             if len({x.placement.name for x in a})!=len(a):raise ValueError(f'{s.id}: ambiguous candidate names')
@@ -219,6 +222,7 @@ def solve_fallback(meanings,sheets,*,approved_formats=('A4',),clearance_mm=CLEAR
                     if item.stage in {Stage.REFLOW_VIEWS,Stage.DETAIL_VIEW,Stage.APPROVED_LARGER_SHEET} and s.stage<item.stage:
                         reason='new view/layout or larger sheet needs its own coherent regenerated scenario'
                     if not isfinite(p.penalty) or p.penalty<0:reason='invalid ranking penalty'
+                    if not reason and s.zone_policy:reason=s.zone_policy.objection(annotation_id,p)
                     if item.rail:
                         side,lo,hi,dist_to_outline,kind=item.rail
                         if (side not in {'H+','H-','V+','V-'} or kind not in {'overall','local','location'} or
@@ -236,7 +240,9 @@ def solve_fallback(meanings,sheets,*,approved_formats=('A4',),clearance_mm=CLEAR
             obs=[Obstacle(o.id,o.polygon,o.line,o.kind in HARD_AREAS) for o in s.keepouts]
             try:
                 take=reserve_placement_groups(accepted,obs,s.frame,gap=clearance_mm,node_limit=node_limit,
-                                             pair_constraint=lambda p,q:_rails_ok(by_object[id(p)],by_object[id(q)],clearance_mm))
+                                             pair_constraint=lambda p,q:_rails_ok(by_object[id(p)],by_object[id(q)],clearance_mm),
+                                             partial_constraint=s.zone_policy.within_capacity if s.zone_policy else None,
+                                             ensemble_penalty=s.zone_policy.soft_cost if s.zone_policy else None)
             except PlacementBudgetExceeded as e:
                 trace.append((stage.name,s.id,str(e)))
                 # Exhausted search is not proof that the preferred stage has no solution.
@@ -245,7 +251,8 @@ def solve_fallback(meanings,sheets,*,approved_formats=('A4',),clearance_mm=CLEAR
                 trace.append((stage.name,s.id,str(e)))
                 continue
             chosen={k:chosen_types[k,p.name] for k,p in take.items()}
-            solved.append((sum(v.placement.penalty for v in chosen.values()),s.id,chosen))
+            solved.append((sum(v.placement.penalty for v in chosen.values())+
+                           (s.zone_policy.soft_cost(take) if s.zone_policy else 0.),s.id,chosen))
         if solved:
             _,sid,chosen=min(solved,key=lambda x:(x[0],x[1]))
             return LayoutResult(stage,sid,MappingProxyType(chosen),tuple(trace))
