@@ -34,7 +34,7 @@ class Proof(unittest.TestCase):
         def native(root,python):
             calls.append(('native',tuple(snap.pages)))
             return {'passed':True,'pages':{x:{'passed':True,'embedded_svg_sha256':snap.hashes['SVG/'+x+'.svg']} for x in snap.pages if x!=skip_native}}
-        return qualify(snap,'unused',_ink=ink,_pdf_check=pdf,_native_check=native,_geometry=geo)
+        return qualify(snap,'unused',_ink=ink,_pdf_check=pdf,_native_check=native,_geometry=geo,_line_check=lambda p: {"passed":True})
     def test_every_sheet_and_every_fresh_invocation(self):
         a=self.fake();b=self.fake()
         self.assertTrue(a['passed'] and b['passed'])
