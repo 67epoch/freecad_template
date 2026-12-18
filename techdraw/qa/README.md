@@ -28,3 +28,13 @@ PYTHONPATH=/path/to/freecad/lib python techdraw/qa/package_release.py release re
 出图实物台账另给 `view`、`major_segment`、`cap_a_segment`、`cap_b_segment`（无槽注明 `not_applicable.slots`）。SVG 尺寸文字以 `data-slot-group` 同组、`data-slot-dimension` 分成 `radius`、`length`、`width`，三项独立。总长 = 端圆心距 + 直径，宽 = 直径；按实际源图决定标 `R`、`4×R` 或在原图确有数字时用相应数值。两个同规格的槽可共用一组；位置/槽距不能当槽长。前一版只有中点横轴的槽台账需重新生成才能过新版门禁。
 
 GitHub 上的回归工作流检出草稿 PR 的头提交，验证头分支的可复现性，不声称验证过合并提交。
+
+## 放线不能压字：SVG 净空门禁
+
+```sh
+python techdraw/qa/visual_clearance.py current.svg --out ink_clearance.json
+```
+
+需要 Inkscape、Fontconfig，以及 SVG 指定的实际字体，不允许套缺字回退字体。读取 Inkscape 字墨四边界、反算到纸面毫米，将旋转恢复后检查字体轮廓的包络与其他字、可见/隐藏轮廓、中心线、尺寸界线和箭头的最小净空。默认项目净空 0.32 mm，不是国标制造公差；连续画法的中心线按其中心路径作保守判定。试排可按 `--view` 限定目标标注，但打包必须检查整页的尺寸文字，保留发生碰撞的标签、纸面坐标和 SVG 哈希。复杂 SVG 的嵌套或任意变换先归一化，不支持的输入明确报错，不默认为通过。
+
+多槽若共享同一组尺寸，实际 SVG 应有独立文本 `data-slot-dimension="quantity"` 及同一个 `data-slot-group`。数量从槽的投影物理 ID 去重，不从弧端或文本的乘号倒推。两个相同槽写“2处”，同时四个等半径端弧可以标“4×R”；二者各司其职。
