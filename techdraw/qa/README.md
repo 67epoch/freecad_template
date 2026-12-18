@@ -40,3 +40,5 @@ python techdraw/qa/visual_clearance.py current.svg --out ink_clearance.json
 多槽若共享同一组尺寸，实际 SVG 应有独立文本 `data-slot-dimension="quantity"` 及同一个 `data-slot-group`。数量从槽的投影物理 ID 去重，不从弧端或文本的乘号倒推。两个相同槽写“2处”，同时四个等半径端弧可以标“4×R”；二者各司其职。
 
 按 GB 国标重新出图请选用独立的 [GB 尺寸重标口径](GB尺寸重标口径.md) 与 `gb_slot_profile.py`，历史项目两端中心十字/数量习惯不作为这一模式的强制条件。
+
+新增 [出图避让与退避规则](出图避让与退避规则.md)：类型和数据来源先校验，再用确定的退避阶梯布局；变更后实际输出重新核验。
