@@ -95,7 +95,7 @@ class Snapshot:
         if not proof.get('passed') or proof.get('snapshot_id')!=self.content_id:
             raise SnapshotError('missing passed report with exact byte binding')
         expected=set(self.pages)
-        for k in ('svg_ink','pdf_readback','native_readback'):
+        for k in ('line_styles','svg_ink','pdf_readback','native_readback'):
             result=proof.get(k,{})
             if set(result)!=expected or not all(v.get('passed') for v in result.values()):
                 raise SnapshotError(f'{k}: incomplete fresh proof for required sheets')
