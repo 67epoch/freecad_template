@@ -18,3 +18,11 @@ PYTHONPATH=/path/to/freecad/lib python techdraw/qa/package_release.py release re
 ```
 
 该入口先运行 SVG 实物门禁，再用 FreeCAD 重新打开 FCStd，核对实体有效性、圆角倒角物理面的拓扑类型和形心（可读到半径的圆角也核半径），最后才创建 ZIP。原生检查不是对任意倒角宽度的自动反推，不取代图纸与 CAD 的尺寸复核。退出非零时不生成交付包。通用单元测试不依赖 FreeCAD，实物复核需要 FreeCAD。
+
+## 直长圆槽独立几何契约
+
+通用台账每个视图提供 `slots: [{id, end_centers: [[x1,y1],[x2,y2]], radius_mm}]`，或空数组并给 `slots_exclusion_reason`；该半径必须是同一视图的纸面毫米。槽轮廓由模型投影导出，检查器在圆弧端和相切直边上抽样，不能只根据名称登记。中心线记录中使用 `roles: ["slot-major"]` 或 `["slot-minor"]`，可与其他用途共线。安装角度任意，两轴按槽局部方向计算，不按页面横竖强制对齐。
+
+已出图适配器在每页的 `slots` 中记录上述字段以及 `view`、实际 `major_segment` 和 `minor_segment`；空数组要有 `not_applicable.slots`。最终 SVG 必须有可见槽边、`GEOM-CENTER` 下对应的细点画线和角色，保证孔排使用槽中点而不是其两个弧心。这里是项目规则，不能外推到弧形槽或开边槽。参考 [SOLIDWORKS 的直槽与圆弧槽中心标记选项](https://help.solidworks.com/2021/english/SolidWorks/sldworks/c_detailing_for_sketch_slots.htm)；软件还支持端部定心等其他类型，本项目不混用。
+
+GitHub 上的回归工作流明确检出草稿 PR 的头提交，验证头分支的可复现性，不声称验证过合并提交。
