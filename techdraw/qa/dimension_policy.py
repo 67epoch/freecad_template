@@ -87,11 +87,13 @@ class Obstacle:
 
 class NoPlacement(Exception):pass
 
+class PlacementBudgetExceeded(NoPlacement):pass
+
 def _inside_frame(box, frame, clearance):
     a,b,c,d=frame
     return all(a+clearance<=x<=c-clearance and b+clearance<=y<=d-clearance for x,y in box)
 
-def reserve_placement_groups(options,obstacles,frame,*,gap=.32,node_limit=30000):
+def reserve_placement_groups(options,obstacles,frame,*,gap=.32,node_limit=30000,pair_constraint=None):
     """Choose one candidate per annotation; all text/graphics clearances are hard filters.
 
     Candidates must already use the correct feature anchor. Do not pass a feature
@@ -115,6 +117,7 @@ def reserve_placement_groups(options,obstacles,frame,*,gap=.32,node_limit=30000)
                                any(line_gap(*x.line,a)<gap for a in p.arrows)):return False
         return True
     def clash(p,q):
+        if pair_constraint is not None and not pair_constraint(p,q):return True
         if poly_gap(p.box,q.box)<gap:return True
         if any(line_gap(*l,q.box)<gap for l in p.leaders):return True
         if any(line_gap(*l,p.box)<gap for l in q.leaders):return True
@@ -136,7 +139,7 @@ def reserve_placement_groups(options,obstacles,frame,*,gap=.32,node_limit=30000)
     def search(i,spent):
         nonlocal best,score,explored
         explored+=1
-        if explored>node_limit:raise NoPlacement('Search budget reached; move/scale views, or supply usable candidate zones')
+        if explored>node_limit:raise PlacementBudgetExceeded('Search budget reached; move/scale views, or supply usable candidate zones')
         if spent+lower[i]>=score:return
         if i==len(keys):best=dict(choice);score=spent;return
         k=keys[i]
