@@ -8,6 +8,7 @@ from drawing_gate import validate
 def fixture():
     return dict(schema='techdraw-audit/v1',sheets=[dict(id='SYNTHETIC-01',views=[dict(id='front',
         outline=[[[0,0],[20,0]],[[20,0],[20,10]],[[20,10],[0,10]],[[0,10],[0,0]]],
+        slots=[],slots_exclusion_reason='圆孔试件，无槽',
         holes=[dict(xy=[5,5]),dict(xy=[15,5])],
         symmetry=[dict(axis='V',at_mm=10,extent_mm=[0,10])],
         centerlines=[dict(segment=s,layer='GEOM-CENTER',style='CENTER')
