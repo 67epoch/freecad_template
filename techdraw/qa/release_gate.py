@@ -11,7 +11,7 @@ import re
 import xml.etree.ElementTree as ET
 from drawing_gate import (AXIS_OVERHANG, EPS, FEATURE, covers_axis, cross, finite, point, segment, within)
 
-from slot_checks import setup, axes_status, outline_probes, dimension_status
+from slot_checks import setup, axes_status, outline_probes, dimension_status, measurement_anchors_ok
 
 SVG='{http://www.w3.org/2000/svg}'
 ROLES={'horizontal':'H','vertical':'V'}
@@ -102,14 +102,36 @@ def validate_release(root):
             slot_groups.setdefault(sl['dimension_group'],[]).append(sl)
         for group,items in slot_groups.items():
             tagged={}
+            tagged_text={}
             for t in dim.iter(SVG+'text'):
                 if t.get('data-slot-group')==group:
-                    tagged.setdefault(t.get('data-slot-dimension'),[]).append(label_key(''.join(t.itertext())))
+                    kind=t.get('data-slot-dimension')
+                    tagged.setdefault(kind,[]).append(label_key(''.join(t.itertext())))
+                    tagged_text.setdefault(kind,[]).append(t)
             for sl in items:
                 for kind,good in dimension_status(sl,len(items)).items():
                     check(good,'R076',code,f'{group}: displayed {kind} inconsistent with actual total slot geometry')
                     check(tagged.get(kind)==[label_key(sl[kind+'_label'])],'R077',code,
                           f'{group}: expected one independent source-style {kind} label in final SVG')
+            members={s['id']:s for s in items}
+            for kind in ('radius','length','width'):
+                sl=items[0]
+                representative=sl.get('representatives',{}).get(kind,sl['id'])
+                real=members.get(representative)
+                meas=sl['measurements'][kind]
+                raw=[point(z) for z in meas['measurement_anchors']]
+                did=str(meas['dimension_id'])
+                check(real is not None and measurement_anchors_ok(real,kind,raw),'R078',code,
+                      f'{group}: {kind} must reference the real slot extremes, tangent sides or end arc')
+                dimtext=tagged_text.get(kind,[])
+                check(len(dimtext)==1 and dimtext[0].get('data-dimension-id')==did,
+                      'R079',code,f'{group}: {kind} label does not belong to the measured geometry')
+                svg_anchors=[point(list(map(float,re.findall(FLOAT,e.get('data-anchor','')))))
+                             for e in dim.iter(SVG+'line')
+                             if e.get('data-slot-group')==group and e.get('data-slot-dimension')==kind and
+                                e.get('data-dimension-id')==did and e.get('data-anchor')]
+                check(len(raw)==len(svg_anchors) and all(any(math.dist(a,b)<=EPS for b in svg_anchors) for a in raw),
+                      'R080',code,f'{group}: {kind} anchors differ between projection evidence and final SVG')
         for row in p.get('hole_rows',[]):
             ax=ROLES[row['orientation']]; ix=1 if ax=='H' else 0
             h=[point(q) for q in row['centers']];w=segment(row['axis_segment'])
