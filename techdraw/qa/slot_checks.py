@@ -82,3 +82,10 @@ def measurement_anchors_ok(slot, kind, anchors,*,tol=.07):
         return (abs(across[0]+r)<=tol and abs(across[1]-r)<=tol
                 and all(abs(along)<=w/2+tol for along,cross in projected))
     raise ValueError(f'unknown slot dimension kind: {kind}')
+
+def quantity_ok(labels, physical_count):
+    """A shared callout explicitly names how many identical slots it covers."""
+    if physical_count<=0:
+        return False
+    q=[re.sub(r"\s+", "", x) for x in labels]
+    return q in ([], ['1处']) if physical_count==1 else q==[f'{physical_count}处']
