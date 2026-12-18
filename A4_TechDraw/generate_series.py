@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate A0–A3 landscape templates using the approved A4 title block."""
+"""Generate A1–A3 landscape templates using the approved A4 title block."""
 import argparse,json
 from pathlib import Path
 from svg_elements import node,line,THIN,THICK,sheet,write
@@ -10,7 +10,7 @@ from series_formats import FORMATS
 def frame(root,spec):
     g=node(root,"g",id="drawing-frame")
     for (l,t,r,b),weight in (
-        ((.5,.5,spec.width-.5,spec.height-.5),THIN),
+        (spec.outer_svg,THIN),
         (spec.inner_svg,THICK),
     ):
         for segment in ((l,t,r,t),(r,t,r,b),(r,b,l,b),(l,b,l,t)):
@@ -20,7 +20,7 @@ def frame(root,spec):
 def render(spec,out,values,anchor_override=None):
     out.mkdir(parents=True,exist_ok=True)
     paper_size=(spec.width,spec.height)
-    native=(round(spec.inner_svg[2]-TITLE_WIDTH,3),spec.clearance)
+    native=(round(spec.inner_svg[2]-TITLE_WIDTH,3),spec.bottom_margin)
     anchor=native if anchor_override is None else anchor_override
     def build_title(root,standalone=False):
         return title(root,values,standalone,anchor,

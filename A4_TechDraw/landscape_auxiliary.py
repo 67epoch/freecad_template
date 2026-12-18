@@ -4,7 +4,7 @@ from svg_elements import node,line,cell_text,THICK
 def build(root, spec, values):
     g=node(root,"g",id="auxiliary-fields")
     l,t,r,b=spec.inner_svg
-    outer=.5
+    outer=spec.outer_svg[0]
     def rule(y,thick=False):
         if thick: line(g,outer,y,l,y,THICK)
         else: line(g,outer,y,l,y)
@@ -38,7 +38,7 @@ def build(root, spec, values):
     field(by[3],by[4],"archive_id")
     label(by[4],by[5],spec.name,latin=True)
     for i,value in enumerate(("第","footer_page","页")):
-        cell=(r-20.805+i*5.6,b,r-20.805+(i+1)*5.6,spec.height-.5)
+        cell=(r-20.805+i*5.6,b,r-20.805+(i+1)*5.6,spec.outer_svg[3])
         if value=="footer_page":
             cell_text(g,cell,values.get(value,"1"),value,True)
         else:

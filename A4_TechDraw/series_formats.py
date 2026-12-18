@@ -1,29 +1,41 @@
-"""Nominal sheet sizes and frame positions for A0–A3, in millimetres."""
+"""A1–A3 landscape paper sizes; frame margins come from the approved A4."""
 from dataclasses import dataclass
+from drawing_frame import W,H,PAGE,DRAWING
 
 @dataclass(frozen=True)
 class Format:
     name: str
     width: int
     height: int
-    clearance: float
     countersign_top_svg: float
     cross_y_svg: tuple[float,float]
-    basis: str
 
     @property
     def prefix(self):
         return self.name+"_Landscape"
 
+    def expand(self,rect):
+        l,t,r,b=rect
+        return l,t,round(r+self.width-W,3),round(b+self.height-H,3)
+
     @property
     def inner_svg(self):
-        return (25.5,self.clearance,self.width-self.clearance,self.height-self.clearance)
+        return self.expand(DRAWING)
 
-# Values from the product sheets are normalized to the nominal paper size.
-# A0 uses the A1-family project conventions, not the unrelated third-party title block.
+    @property
+    def outer_svg(self):
+        return self.expand(PAGE)
+
+    @property
+    def bottom_margin(self):
+        return round(self.height-self.inner_svg[3],3)
+
+    @property
+    def basis(self):
+        return "Approved A4 frame and fixed title block; left strip reflowed for this sheet"
+
 FORMATS={
-    "A0": Format("A0",1189,841,10.5,378.5,(201.0,634.0),"A1-family layout adapted to nominal A0"),
-    "A1": Format("A1",841,594,10.5,255.0,(136.7,434.5),"4303 PM180 and 4304.5400"),
-    "A2": Format("A2",594,420,10.5,168.0,(101.1,301.8),"4302 PM120"),
-    "A3": Format("A3",420,297,5.5,89.0,(61.2,200.6),"4302.5000.03"),
+    "A1": Format("A1",841,594,255.0,(136.7,434.5)),
+    "A2": Format("A2",594,420,168.0,(101.1,301.8)),
+    "A3": Format("A3",420,297,89.0,(61.2,200.6)),
 }

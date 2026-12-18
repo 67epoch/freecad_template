@@ -7,11 +7,11 @@
   "page_origin": "lower_left",
   "x_axis": "right",
   "y_axis": "up",
-  "basis": "4303 PM180 and 4304.5400",
+  "basis": "Approved A4 frame and fixed title block; left strip reflowed for this sheet",
   "title_block": {
     "lower_left": [
-      651.26,
-      10.5
+      656.315,
+      5.62
     ],
     "width": 179.24,
     "height": 69.723
