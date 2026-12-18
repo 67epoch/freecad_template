@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import re
 from itertools import combinations
+from slot_checks import setup, outline_probes, axis_covers
 
 EPS = .05
 AXIS_OVERHANG = .5
@@ -108,6 +109,23 @@ def validate(data, artifact_root=None):
                 check(c.get('layer')=='GEOM-CENTER' and c.get('style')=='CENTER',
                       'QA030',where,'centerline must be on the centerline layer and be dash-dot')
             holes=[point(h['xy']) for h in v['holes']]
+            slots=v['slots']
+            check(bool(slots) or bool(v.get('slots_exclusion_reason')),'QA070',where,'slot review missing')
+            slot_ids=set()
+            for slot in slots:
+                sid_slot=slot['id']
+                check(sid_slot not in slot_ids,'QA071',where,f'duplicate slot ID {sid_slot}')
+                slot_ids.add(sid_slot)
+                a,b,r,w,m,u,v_axis=setup(slot)
+                check(bool(outline) and all(min(within(q,*edge) for edge in outline)<=.14 for q in outline_probes(slot)),
+                      'QA072',where,f'{sid_slot}: projected edges do not form a straight obround')
+                for role,d,ext,code in [('slot-major',u,w/2+r+AXIS_OVERHANG,'QA073'),
+                                        ('slot-minor',v_axis,r+AXIS_OVERHANG,'QA074')]:
+                    available=[segment(c['segment']) for c in v['centerlines'] if role in c.get('roles',[])]
+                    check(any(axis_covers(line,m,d,ext) for line in available),code,where,f'{sid_slot}: missing/incorrect {role}')
+                check(not any(min(math.dist(q,a),math.dist(q,b))<=EPS for q in holes),'QA075',where,
+                      f'{sid_slot}: slot arc ends must not be counted as holes')
+                holes.append(m)
             for ax in ('H','V'):
                 for at,span in axis_rows(holes,ax):
                     check(any(covers_axis(c,ax,at,span) for c in centers),'QA031',where,
