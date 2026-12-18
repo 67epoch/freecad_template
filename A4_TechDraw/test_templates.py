@@ -1,7 +1,9 @@
-import subprocess,sys,tempfile
+import subprocess,sys,tempfile,json
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from svg_elements import FC,SVG,FONT,TEXT_HEIGHT
+from svg_elements import FC,SVG,FONT,TEXT_HEIGHT,THICK
+from paper_coordinates import to_svg
+from title_block import TITLE_PAPER_ANCHOR
 
 ROOT=Path(__file__).parent
 PREFIX="A4_Portrait_"
@@ -26,6 +28,10 @@ with tempfile.TemporaryDirectory() as d:
                    for e in aux.iter(f"{{{SVG}}}line")
                    if e.get("y1")==e.get("y2") and e.get("x1")=="0.423" and e.get("x2")=="25.315"}
             assert rules[278.426]==.169 and rules[284.438]==.381
+        if name in {"TitleBlock","TechDraw"}:
+            title=next(g for g in s if g.get("id")=="title-block")
+            assert all(float(e.get("stroke-width"))==THICK for e in title.iter(f"{{{SVG}}}line"))
+            assert title.get("data-paper-anchor-mm")=="25.315 5.62"
         keys=[e.get(edit) for e in s.iter() if e.get(edit)]
         for el in s.iter(f"{{{SVG}}}line"):
             assert not (float(el.get("y1"))==259.08 and float(el.get("y2"))==259.08), "Material cell must have no short rule."
@@ -40,6 +46,22 @@ with tempfile.TemporaryDirectory() as d:
         assert (out/f"{PREFIX}{name}.svg").read_bytes()==(ROOT/"svg"/f"{PREFIX}{name}.svg").read_bytes()
     assert FONT=="HYSWLongFangSong" and TEXT_HEIGHT==3.5
     base=load(out,"TechDraw")
+    assert to_svg(0,0,297)==(0,297) and to_svg(0,297,297)==(0,0)
+    assert TITLE_PAPER_ANCHOR==(25.315,5.62)
+    placements=json.loads((out/"A4_Portrait_Placement.json").read_text())
+    assert placements["title_block"]["lower_left"]==list(TITLE_PAPER_ANCHOR)
+    assert (out/"A4_Portrait_Placement.json").read_bytes()==(ROOT/"svg/A4_Portrait_Placement.json").read_bytes()
+    moved=out/"moved"
+    subprocess.run([sys.executable,str(ROOT/"generate.py"),"--out",str(moved),
+                    "--title-anchor","24.315","7.62"],check=True)
+    new=load(moved,"TechDraw")
+    assert new.find(f"{{{SVG}}}g[@id='title-block']").get("data-paper-anchor-mm")=="24.315 7.62"
+    def coords(g,key):
+        e=g.find(f".//{{{SVG}}}text[@id='{key}']")
+        return float(e.get("x")),float(e.get("y"))
+    x,y=coords(base,"company_line_1")
+    assert coords(new,"company_line_1")== (round(x-1,4),round(y-2,4))
+    assert coords(new,"archive_id")==coords(base,"archive_id")
     assert len([e for e in base.iter() if e.get(edit)])==58
     v=out/"values.json"
     v.write_text('{"part_name":"零件 A&B <示例>"}',encoding="utf-8")

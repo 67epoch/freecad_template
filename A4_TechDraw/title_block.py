@@ -1,22 +1,37 @@
 """Bottom-right title block, independent of the paper frame and archive boxes."""
-from svg_elements import node,line,cell_text,THICK,TEXT_HEIGHT
-from drawing_frame import DRAWING
+from svg_elements import node,line as svg_line,cell_text,THICK,TEXT_HEIGHT
+from drawing_frame import DRAWING,H,W
+from paper_coordinates import shift_from_paper
+from math import isfinite
 
 COMPANY_NAME_HEIGHT = 5.0
+TITLE_TOP_SVG = 221.657
+TITLE_PAPER_ANCHOR = (DRAWING[0],round(H-DRAWING[3],3))
+TITLE_WIDTH = round(DRAWING[2]-DRAWING[0],3)
+TITLE_HEIGHT = round(DRAWING[3]-TITLE_TOP_SVG,3)
 
-def build(root, values, standalone=False):
+def line(group,x1,y1,x2,y2):
+    # Title-block rules always use the thick pen, independently of other layers.
+    return svg_line(group,x1,y1,x2,y2,THICK)
+
+def build(root, values, standalone=False, anchor=TITLE_PAPER_ANCHOR):
+    px,py=anchor
+    if not all(isfinite(v) for v in (px,py)) or not (
+           0<=px<=W-TITLE_WIDTH and 0<=py<=H-TITLE_HEIGHT):
+        raise ValueError("Title block must fit inside A4 paper")
+    detached = standalone or anchor!=TITLE_PAPER_ANCHOR
     g=node(root,"g",id="title-block")
     l,_,r,b=DRAWING
-    top=221.657
+    top=TITLE_TOP_SVG
     a,c=95.038,149.818
     y=249.555
-    line(g,l,top,r,top,THICK)
-    if standalone:
+    line(g,l,top,r,top)
+    if detached:
         for segment in [(l,top,l,b),(l,b,r,b),(r,b,r,top)]:
-            line(g,*segment,THICK)
-    for xx in (a,c): line(g,xx,top,xx,b,THICK)
-    line(g,l,y,r,y,THICK)
-    for yy in (228.642,235.627,242.570): line(g,l,yy,a,yy,THICK)
+            line(g,*segment)
+    for xx in (a,c): line(g,xx,top,xx,b)
+    line(g,l,y,r,y)
+    for yy in (228.642,235.627,242.570): line(g,l,yy,a,yy)
     for yy in (256.540,263.483,270.468,277.453,284.395): line(g,l,yy,a,yy)
     for xx,yy in ((33.274,b),(53.213,y),(75.099,y)):
         line(g,xx,top,xx,yy)
@@ -72,4 +87,4 @@ def build(root, values, standalone=False):
             edit(cell,label,"1",latin=True)
         else:
             fixed(cell,label)
-    return g
+    return shift_from_paper(g,TITLE_PAPER_ANCHOR,anchor,H)
