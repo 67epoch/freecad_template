@@ -93,7 +93,7 @@ def _inside_frame(box, frame, clearance):
     a,b,c,d=frame
     return all(a+clearance<=x<=c-clearance and b+clearance<=y<=d-clearance for x,y in box)
 
-def reserve_placement_groups(options,obstacles,frame,*,gap=.32,node_limit=30000,pair_constraint=None):
+def reserve_placement_groups(options,obstacles,frame,*,gap=.32,node_limit=30000,pair_constraint=None,partial_constraint=None,ensemble_penalty=None):
     """Choose one candidate per annotation; all text/graphics clearances are hard filters.
 
     Candidates must already use the correct feature anchor. Do not pass a feature
@@ -141,12 +141,18 @@ def reserve_placement_groups(options,obstacles,frame,*,gap=.32,node_limit=30000,
         explored+=1
         if explored>node_limit:raise PlacementBudgetExceeded('Search budget reached; move/scale views, or supply usable candidate zones')
         if spent+lower[i]>=score:return
-        if i==len(keys):best=dict(choice);score=spent;return
+        if i==len(keys):
+            extra=ensemble_penalty(choice) if ensemble_penalty is not None else 0.
+            if not math.isfinite(extra) or extra<0:raise ValueError('layout balance score must be nonnegative and finite')
+            if spent+extra<score:best=dict(choice);score=spent+extra
+            return
         k=keys[i]
         for p in available[k]:
             if spent+p.penalty+lower[i+1]>=score:continue
             if any(clash(p,a) for a in choice.values()):continue
-            choice[k]=p;search(i+1,spent+p.penalty);del choice[k]
+            choice[k]=p
+            if partial_constraint is None or partial_constraint(choice):search(i+1,spent+p.penalty)
+            del choice[k]
     search(0,0.)
     if best is None:raise NoPlacement('All remaining placements conflict; reflow or add an auxiliary view')
     return best
