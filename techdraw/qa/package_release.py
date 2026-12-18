@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 from release_gate import validate_release, digest
+from visual_clearance import audit as audit_ink
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -20,6 +21,18 @@ def main():
     verify=validate_release(root)
     if not verify['passed']:
         print(json.dumps(verify,ensure_ascii=False,indent=2));return 1
+    visual={}
+    for svg in sorted((root/'SVG').glob('*.svg')):
+        try:
+            page=audit_ink(svg)
+        except (ValueError,OSError,subprocess.SubprocessError) as e:
+            print(json.dumps({'passed':False,'check':'annotation clearance','svg':svg.name,'detail':str(e)},ensure_ascii=False))
+            return 1
+        if not page['passed'] or page['svg_sha256']!=verify['sha256'].get(str(svg.relative_to(root))):
+            print(json.dumps({'passed':False,'check':'annotation clearance','svg':svg.name,**page},ensure_ascii=False))
+            return 1
+        visual[svg.stem]=page
+    verify['visual_clearance']=visual
     native=subprocess.run([q.freecad_python,str(Path(__file__).with_name('freecad_native_gate.py')),str(root)],
                            text=True,capture_output=True,check=False)
     if native.returncode:
