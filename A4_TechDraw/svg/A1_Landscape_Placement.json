@@ -1,0 +1,19 @@
+{
+  "unit": "mm",
+  "sheet_size": [
+    841,
+    594
+  ],
+  "page_origin": "lower_left",
+  "x_axis": "right",
+  "y_axis": "up",
+  "basis": "4303 PM180 and 4304.5400",
+  "title_block": {
+    "lower_left": [
+      651.26,
+      10.5
+    ],
+    "width": 179.24,
+    "height": 69.723
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "unit": "mm",
+  "sheet_size": [
+    420,
+    297
+  ],
+  "page_origin": "lower_left",
+  "x_axis": "right",
+  "y_axis": "up",
+  "basis": "4302.5000.03",
+  "title_block": {
+    "lower_left": [
+      235.26,
+      5.5
+    ],
+    "width": 179.24,
+    "height": 69.723
+  }
+}

@@ -6,12 +6,17 @@ import re
 from subprocess import check_output, run
 from tempfile import TemporaryDirectory
 from svg_elements import FONT
+from xml.etree import ElementTree as ET
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--svg",type=Path,default=Path(__file__).parent/"svg/A4_Portrait_TechDraw.svg")
     p.add_argument("--out",type=Path,default=Path("verified-previews"))
+    p.add_argument("--dpi",type=int,default=210)
     args=p.parse_args()
+    root=ET.parse(args.svg).getroot()
+    w,h=(float(root.get(k).removesuffix("mm")) for k in ("width","height"))
+    stem=args.svg.stem.removesuffix("_TechDraw")
     with TemporaryDirectory() as tmp:
         pdf=Path(tmp)/"check.pdf"
         try:
@@ -24,10 +29,15 @@ def main():
         if fonts!={FONT}:
             p.exit(1,"字体校验未通过。要求："+FONT+"；实际："+(", ".join(sorted(fonts)) or "未检测到字体")+"。未生成正式截图。\n")
         args.out.mkdir(parents=True,exist_ok=True)
-        common=["pdftoppm","-singlefile","-png","-r","210"]
-        run([*common,str(pdf),str(args.out/"A4_portrait")],check=True)
-        # Crop the bottom from 218 mm to the paper edge, at 210 dpi.
-        y=round(218*210/25.4)
-        run([*common,"-x","0","-y",str(y),"-W",str(round(210*210/25.4)),
-             "-H",str(round(79*210/25.4)),str(pdf),str(args.out/"A4_title_block")],check=True)
+        common=["pdftoppm","-singlefile","-png","-r",str(args.dpi)]
+        run([*common,str(pdf),str(args.out/stem)],check=True)
+        pixels=lambda mm:round(mm*args.dpi/25.4)
+        band=86
+        # Include the entire title block on any A-series format; zoom can
+        # exclude unused areas by trimming leftward from the rightmost edge.
+        left=max(0,w-210)
+        run([*common,"-x",str(pixels(left)),"-y",str(pixels(h-band)),
+             "-W",str(pixels(w-left)),"-H",str(pixels(band)),
+             str(pdf),str(args.out/(stem+"_TitleBlock"))],check=True)
+
 if __name__=="__main__": main()

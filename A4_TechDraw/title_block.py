@@ -14,20 +14,25 @@ def line(group,x1,y1,x2,y2):
     # Title-block rules always use the thick pen, independently of other layers.
     return svg_line(group,x1,y1,x2,y2,THICK)
 
-def build(root, values, standalone=False, anchor=TITLE_PAPER_ANCHOR):
+def build(root, values, standalone=False, anchor=None, *,
+          paper_size=(W,H), native_anchor=TITLE_PAPER_ANCHOR, left_on_frame=True):
+    page_w,page_h=paper_size
+    anchor=native_anchor if anchor is None else anchor
     px,py=anchor
     if not all(isfinite(v) for v in (px,py)) or not (
-           0<=px<=W-TITLE_WIDTH and 0<=py<=H-TITLE_HEIGHT):
-        raise ValueError("Title block must fit inside A4 paper")
-    detached = standalone or anchor!=TITLE_PAPER_ANCHOR
+           0<=px<=page_w-TITLE_WIDTH and 0<=py<=page_h-TITLE_HEIGHT):
+        raise ValueError("Title block must fit inside the sheet")
+    detached = standalone or anchor!=native_anchor
     g=node(root,"g",id="title-block")
     l,_,r,b=DRAWING
     top=TITLE_TOP_SVG
     a,c=95.038,149.818
     y=249.555
     line(g,l,top,r,top)
+    if detached or not left_on_frame:
+        line(g,l,top,l,b)
     if detached:
-        for segment in [(l,top,l,b),(l,b,r,b),(r,b,r,top)]:
+        for segment in [(l,b,r,b),(r,b,r,top)]:
             line(g,*segment)
     for xx in (a,c): line(g,xx,top,xx,b)
     line(g,l,y,r,y)
@@ -87,4 +92,4 @@ def build(root, values, standalone=False, anchor=TITLE_PAPER_ANCHOR):
             edit(cell,label,"1",latin=True)
         else:
             fixed(cell,label)
-    return shift_from_paper(g,TITLE_PAPER_ANCHOR,anchor,H)
+    return shift_from_paper(g,(TITLE_PAPER_ANCHOR[0],page_h-b),anchor,page_h)
