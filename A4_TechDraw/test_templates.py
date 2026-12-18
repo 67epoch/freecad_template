@@ -1,7 +1,7 @@
 import subprocess,sys,tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from svg_elements import FC,SVG
+from svg_elements import FC,SVG,FONT
 
 ROOT=Path(__file__).parent
 PREFIX="A4_Portrait_"
@@ -21,8 +21,10 @@ with tempfile.TemporaryDirectory() as d:
         assert [g.get("id") for g in s]==groups
         assert [s.get("width"),s.get("height"),s.get("viewBox")]==["210mm","297mm","0 0 210 297"]
         keys=[e.get(edit) for e in s.iter() if e.get(edit)]
+        assert all(e.get("font-family")==FONT for e in s.iter(f"{{{SVG}}}text"))
         assert len(keys)==len(set(keys))
         assert (out/f"{PREFIX}{name}.svg").read_bytes()==(ROOT/"svg"/f"{PREFIX}{name}.svg").read_bytes()
+    assert FONT=="HYSWLongFangSong"
     base=load(out,"TechDraw")
     assert len([e for e in base.iter() if e.get(edit)])==58
     v=out/"values.json"

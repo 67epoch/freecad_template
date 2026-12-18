@@ -5,7 +5,7 @@ SVG = "http://www.w3.org/2000/svg"
 FC = "https://www.freecad.org/wiki/index.php?title=Svg_Namespace"
 ET.register_namespace("", SVG)
 ET.register_namespace("freecad", FC)
-FONT = "HYSWLongFangSong, Noto Sans CJK SC, PingFang SC, SimSun, sans-serif"
+FONT = "HYSWLongFangSong"
 THICK, THIN = .381, .169
 
 def node(parent, tag, **attrs):
