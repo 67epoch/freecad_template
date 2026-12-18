@@ -21,8 +21,10 @@ PYTHONPATH=/path/to/freecad/lib python techdraw/qa/package_release.py release re
 
 ## 直长圆槽独立几何契约
 
-通用台账每个视图提供 `slots: [{id, end_centers: [[x1,y1],[x2,y2]], radius_mm}]`，或空数组并给 `slots_exclusion_reason`；该半径必须是同一视图的纸面毫米。槽轮廓由模型投影导出，检查器在圆弧端和相切直边上抽样，不能只根据名称登记。中心线记录中使用 `roles: ["slot-major"]` 或 `["slot-minor"]`，可与其他用途共线。安装角度任意，两轴按槽局部方向计算，不按页面横竖强制对齐。
+视图给 `slots`（无槽需明确记录），每槽有 `id`、`end_centers`、`radius_mm`、`model_scale`、`dimension_group` 和源图的 `radius_label`、`length_label`、`width_label`。圆心、半径和中心线坐标为同一视图的纸面毫米，标注值以实体毫米核对。根据投影真实圆弧端和直边抽样，不靠标题推断其形状。
 
-已出图适配器在每页的 `slots` 中记录上述字段以及 `view`、实际 `major_segment` 和 `minor_segment`；空数组要有 `not_applicable.slots`。最终 SVG 必须有可见槽边、`GEOM-CENTER` 下对应的细点画线和角色，保证孔排使用槽中点而不是其两个弧心。这里是项目规则，不能外推到弧形槽或开边槽。参考 [SOLIDWORKS 的直槽与圆弧槽中心标记选项](https://help.solidworks.com/2021/english/SolidWorks/sldworks/c_detailing_for_sketch_slots.htm)；软件还支持端部定心等其他类型，本项目不混用。
+中心线角色为 `slot-major`、`slot-cap-a`、`slot-cap-b`。长轴沿两个圆心，两条短中心线垂直于长轴并分别穿过两个端圆心，不以中点十字代替。斜槽沿自身方向。槽中点用于排槽及必要的整体/定位尺寸，和两个端圆心用法不同。弧形槽、圆角矩形和开边槽另议。
 
-GitHub 上的回归工作流明确检出草稿 PR 的头提交，验证头分支的可复现性，不声称验证过合并提交。
+出图实物台账另给 `view`、`major_segment`、`cap_a_segment`、`cap_b_segment`（无槽注明 `not_applicable.slots`）。SVG 尺寸文字以 `data-slot-group` 同组、`data-slot-dimension` 分成 `radius`、`length`、`width`，三项独立。总长 = 端圆心距 + 直径，宽 = 直径；按实际源图决定标 `R`、`4×R` 或在原图确有数字时用相应数值。两个同规格的槽可共用一组；位置/槽距不能当槽长。前一版只有中点横轴的槽台账需重新生成才能过新版门禁。
+
+GitHub 上的回归工作流检出草稿 PR 的头提交，验证头分支的可复现性，不声称验证过合并提交。
