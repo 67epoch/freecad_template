@@ -1,0 +1,12 @@
+"""Synthetic controlled example; launch with the versioned package on Python's path."""
+from pathlib import Path
+import cad_batch.modeling as m
+from cad_batch.workflow import Facts, Request, build
+
+source = m.Source("EXAMPLE-CUT", "A", "synthetic drawing", "synthetic metal")
+facts = Facts(category="sheet", thickness_mm=2, bend_count=0,
+              cut_stage="flat", three_dimensional_form=False)
+outer = m.polygon(((0, 0), (60, 0), (60, 30), (0, 30)))
+figure = m.Figure(outer, holes=(m.Circle((12, 15), 3),))
+build(Request(source=source, facts=facts, figure=figure),
+      Path(__file__).with_suffix(".FCStd"))
