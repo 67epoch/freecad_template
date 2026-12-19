@@ -23,4 +23,13 @@ second=Part.Wire([Part.makeCircle(3.,V(43.,24.,0))])
 third=Part.Wire([Part.makeCircle(3.,V(52.,24.,0))])
 assert compare_developments((*source,second),(second,*source)).matches()
 assert not compare_developments((*source,second),(*source,third)).matches()
+noisy=blank()
+for w in noisy:w.translate(V(0.,0.,2e-7))
+assert compare_developments(source,noisy).matches()
+wrong_plane=blank()
+for w in wrong_plane:w.translate(V(0.,0.,1e-4))
+try: compare_developments(source,wrong_plane)
+except ValueError: pass
+else: raise AssertionError("non-XY plane accepted")
 print("PASS NATIVE FLAT REGION COMPARISON",flush=True)
+
