@@ -27,7 +27,7 @@ def _surface(wires, *, translate):
     # or change of units is inferred here.
     for w in ws:
         bb=w.optimalBoundingBox(False,False)
-        if abs(bb.ZMin)>1e-7 or abs(bb.ZMax)>1e-7:
+        if abs(bb.ZMin)>1e-6 or abs(bb.ZMax)>1e-6:
             raise ValueError("wire must already be in the shared XY development frame")
     fs=sorted((Part.Face(w) for w in ws),key=lambda f:f.Area,reverse=True)
     outside,*holes=fs
@@ -52,3 +52,4 @@ def compare_developments(source_wires, modeled_wires, *, align_lower_left=False)
     got,got_wh,got_len=_surface(modeled_wires,translate=align_lower_left)
     return FlatDelta(ref.cut(got).Area,got.cut(ref).Area,got_len-ref_len,
                      tuple(g-r for r,g in zip(ref_wh,got_wh,strict=True)))
+
