@@ -96,3 +96,29 @@
 `edge_preparation.apply_paired_edge_preparation` 用显式边长、侧面坐标和上下高度定位两条连续直边，再建立可编辑的原生 Chamfer。无唯一匹配、坡口相接未留钝边、或去料体积与预期不符时拒绝；分段边需先按原图证据合并。这里只核几何，不从坡口推断焊缝工艺、热影响或强度。
 
 双侧直边折边也允许在平腹板内布置孔槽；轮廓的实际曲线包围盒必须严格落在两条切线之间。孔槽不能互触或侵入折弯及切边，未知工序时只发布名义成形，不反推生产顺序。
+
+### 型材局部端切和单侧孔
+
+`extruded_end_ops.mill_end` 接收原图登记的轴向端距及闭合加工轮廓，生成原生 Pocket。`drill_one_wall` 要求图纸指明孔属于哪一壁，校验整段圆柱在该壁内且去料体积正确，不能通过通钻或猜选靠近的壁代替。源断面缺失时停在待核；相反方向的孔需先做有证据的坐标变换。
+
+### Terminal trim of a straight channel
+`PairedEndTaper` wraps the native section-pocket API for a same-plane slope on both
+straight flanges. Its terminal, run, endpoint height, stock thickness and bend
+tangencies are explicit. It checks the uncut input and the exact triangular
+removal before/after the pocket; it does not remove material across the bends,
+infer angled holes, or certify forming allowance. Reuse separately from the
+base flange-pair recipe so hole location and handed end remain distinct inputs.
+
+### Rounded rectangular tube stock
+`RoundedTube` requires the controlled outside radius as well as box width,
+height, wall and ordered length. The parent assembly section can witness
+the radius; a title field giving only width × height × wall cannot. The stock
+is an editable profile-with-opening and axial Pad; cuts stay as separate native
+operations. Establish any trim from projections independently of the pad.
+
+### 端部斜切与折弯诊断
+
+- 挤压型材全截面斜切复用 `ObliqueStockEnd` / `miter_stock_start`，两个端点均来自已核证轴向基准；由原生 Pocket 保留加工历史。
+- `bend_preflight.audit_bend_slice` 是只读诊断，区分名义厚度能否切成两个实体、支持面断开和角部仍搭接。加深的诊断截面不参与折弯，不修改原始厚度/避让，不算展开或放行。
+- 可分别在 FreeCAD 环境运行 `examples/smoke_stock_miter.py`、`examples/smoke_bend_preflight.py`。
+- 斜槽标线处成组圆孔复用 `drill_profile_pattern`：每个孔必须跨越且仅跨越一层材料，入射和退出点均在实体外，且独立圆柱交集体积必须与原生 Pocket 去料一致。几何校验不代替加工标准确认；运行 `examples/smoke_profile_pattern.py` 可核对盲孔拒绝与通孔生成。
