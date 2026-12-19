@@ -55,3 +55,24 @@ class AnnulusTests(TestCase):
         for inner in (0, 50, 55, float("nan")):
             with self.assertRaises(ValueError):
                 annulus(outer_diameter=50., inner_diameter=inner)
+
+
+class RadialSlotsTests(TestCase):
+    def test_connects_without_approximating_the_circular_lips(self):
+        from math import hypot
+        from cad_batch.features import radial_slotted_opening
+
+        loop = radial_slotted_opening((5., 3.), core_radius=14., reach_radius=20.,
+                                      slot_width=4., count=4)
+        self.assertEqual(len(loop), 16)
+        validate_loop(loop)
+        self.assertAlmostEqual(hypot(loop[0].middle[0]-5, loop[0].middle[1]-3), 20)
+        self.assertAlmostEqual(loop[0].end[1]-loop[0].start[1], 4)
+        inset = radial_slotted_opening((0.,0.), core_radius=14., reach_radius=20.,
+                                        slot_width=4., count=4, kind="inward_tabs")
+        validate_loop(inset)
+        self.assertEqual(inset[0].middle,(14.,0.))
+        self.assertAlmostEqual(hypot(*inset[2].middle),20.)
+        with self.assertRaises(ValueError):
+            radial_slotted_opening((0.,0.), core_radius=14., reach_radius=20.,
+                                   slot_width=24., count=4)

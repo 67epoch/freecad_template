@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from math import hypot, isfinite
+from typing import Literal
 from .modeling import Arc, Circle, Figure, Line, Loop, Point2
 
 
@@ -61,3 +62,49 @@ def annulus(*, outer_diameter: float, inner_diameter: float) -> Figure:
     r = outer_diameter / 2
     return Figure((Arc((r, 0), (0, r), (-r, 0)), Arc((-r, 0), (0, -r), (r, 0))),
                   holes=(Circle((0, 0), inner_diameter / 2),))
+
+
+def radial_slotted_opening(
+    center: Point2, *, core_radius: float, reach_radius: float, slot_width: float,
+    count: int, phase_rad: float = 0., kind: Literal["outward_slots", "inward_tabs"] = "outward_slots",
+) -> Loop:
+    """Circular opening with equal radial slots or tabs on concentric circles.
+
+    Width is the straight, perpendicular distance between slot sides. Slots
+    are empty regions within the same closed loop, not separate hole centers.
+    """
+    from math import asin, cos, pi, sin, tau
+
+    if (not all(map(isfinite, (*center,core_radius,reach_radius,slot_width,phase_rad)))
+            or not 0 < slot_width / 2 < core_radius < reach_radius
+            or type(count) is not int or count not in range(2,257)
+            or kind not in ("outward_slots", "inward_tabs")):
+        raise ValueError("finite dimensions and two or more valid radial slots required")
+    start_angle=phase_rad % tau
+    pitch=tau/count
+    inner_half=asin(slot_width/(2*core_radius))
+    outer_half=asin(slot_width/(2*reach_radius))
+    if not inner_half < pi/count - 1e-9:
+        raise ValueError("adjacent radial slots touch or overlap at the core")
+    def point(radius,theta):
+        a,b=center
+        return a+radius*cos(theta),b+radius*sin(theta)
+    if kind=="inward_tabs":
+        active_radius, between_radius = core_radius, reach_radius
+        active_half, between_half = inner_half, outer_half
+    else:
+        active_radius, between_radius = reach_radius, core_radius
+        active_half, between_half = outer_half, inner_half
+    edges=[]
+    for i in range(count):
+        a=start_angle+i*pitch
+        b=start_angle+((i+1)%count)*pitch
+        active_first=point(active_radius,a-active_half)
+        active_last=point(active_radius,a+active_half)
+        inter_first=point(between_radius,a+between_half)
+        inter_last=point(between_radius,b-between_half)
+        edges.extend((Arc(active_first,point(active_radius,a),active_last),
+                      Line(active_last,inter_first),
+                      Arc(inter_first,point(between_radius,a+pitch/2),inter_last),
+                      Line(inter_last,point(active_radius,b-active_half))))
+    return tuple(edges)
