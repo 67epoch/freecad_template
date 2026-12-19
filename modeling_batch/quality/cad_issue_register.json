@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "baseline": "2026-12-19",
+  "counting_unit": "distinct issue types, not affected drawings or occurrences",
+  "record_update": "maintain a private per-case ledger; new categories must update this register and the corresponding guard, test or backlog",
+  "statistics": {
+    "total": 32,
+    "category": {
+      "交付": 3,
+      "几何": 7,
+      "图源": 9,
+      "装配": 4,
+      "运行": 4,
+      "钣金": 5
+    },
+    "status": {
+      "已防护": 12,
+      "待改进": 8,
+      "待核": 12
+    }
+  },
+  "issues": [
+    {
+      "id": "SRC-001",
+      "category": "图源",
+      "status": "待核",
+      "observation": "文件名、标题栏、内部代号或版本不一致",
+      "gate": "对照母图BOM、零件标题及版本；身份无法唯一确认即隔离",
+      "verification": [
+        "dimension_evidence"
+      ]
+    },
+    {
+      "id": "SRC-002",
+      "category": "图源",
+      "status": "待核",
+      "observation": "图纸缺失、仅有缩略图或采购件无精确数据",
+      "gate": "不能从外观、近似件或型号名称补全；保留明确缺项",
+      "verification": [
+        "intake"
+      ]
+    },
+    {
+      "id": "SRC-003",
+      "category": "图源",
+      "status": "已防护",
+      "observation": "解析后块坐标旋转、比例或单位被重复应用",
+      "gate": "逐级组合合法变换；用独立标注核单位；未支持变换不推断",
+      "verification": [
+        "planar_insert"
+      ]
+    },
+    {
+      "id": "SRC-004",
+      "category": "图源",
+      "status": "待核",
+      "observation": "DWG转写后实体缺失、线型误判或视图缩短",
+      "gate": "保留原图及解析版本，区分实线、虚线、中心线和折断符号，以标注长度核对",
+      "verification": [
+        "dimension_evidence"
+      ]
+    },
+    {
+      "id": "SRC-005",
+      "category": "图源",
+      "status": "待核",
+      "observation": "图示标注与实际矢量、尺寸线或剖视不一致",
+      "gate": "尺寸绑定到已核特征与引出点；保留两种证据，不均值、不缩放",
+      "verification": [
+        "dimension_evidence"
+      ]
+    },
+    {
+      "id": "SRC-006",
+      "category": "图源",
+      "status": "待核",
+      "observation": "BOM实物数量、单车用量、图示数量或来源件版次不一致",
+      "gate": "区分每总成和每车；核独立物理实例和版次，冲突阻止总成放行",
+      "verification": [
+        "assembly_sources"
+      ]
+    },
+    {
+      "id": "SRC-007",
+      "category": "图源",
+      "status": "待核",
+      "observation": "材料牌号、板厚、弯曲半径或折弯扣除彼此矛盾",
+      "gate": "逐项保留名义、矢量与工艺依据；不靠经验值“修正”图纸",
+      "verification": [
+        "bend_preflight"
+      ]
+    },
+    {
+      "id": "SRC-008",
+      "category": "图源",
+      "status": "待核",
+      "observation": "标称重量采用毛坯、短画长度或不同加工阶段",
+      "gate": "分别计算图示与成品质量并记录阶段；重量只能交叉验证，不能倒填尺寸",
+      "verification": [
+        "dimension_evidence"
+      ]
+    },
+    {
+      "id": "SRC-009",
+      "category": "图源",
+      "status": "待核",
+      "observation": "同名异截面、供货型材或标准件等效性未证",
+      "gate": "按材料标准、版次与断面/尺寸匹配；不以相似部件或公英制近似替代",
+      "verification": [
+        "planar_stock_path"
+      ]
+    },
+    {
+      "id": "GEO-001",
+      "category": "几何",
+      "status": "已防护",
+      "observation": "主视、局部、展开重复计算物理孔",
+      "gate": "按同一版本和工业特征ID对齐；核每处孔径及作用域",
+      "verification": [
+        "hole_evidence"
+      ]
+    },
+    {
+      "id": "GEO-002",
+      "category": "几何",
+      "status": "已防护",
+      "observation": "仅校总质量和外包漏掉同质量移孔",
+      "gate": "独立验证孔槽绝对基准、几何签名、实体两向差",
+      "verification": [
+        "native_reopen"
+      ]
+    },
+    {
+      "id": "GEO-003",
+      "category": "几何",
+      "status": "已防护",
+      "observation": "历次重算面/边编号漂移，选错对象或旧Tip",
+      "gate": "通过方向、位置、跨度和唯一性定位；检查显式Body及Tip",
+      "verification": [
+        "native_wall",
+        "gui_release"
+      ]
+    },
+    {
+      "id": "GEO-004",
+      "category": "几何",
+      "status": "已防护",
+      "observation": "镜像丢Placement、手件来源不清或异件被镜像",
+      "gate": "必须有原图指定的手性和基准；两手独立验实体，不默认对称",
+      "verification": [
+        "handed_blank"
+      ]
+    },
+    {
+      "id": "GEO-005",
+      "category": "几何",
+      "status": "待核",
+      "observation": "孔和局部去料的相对侧别不明",
+      "gate": "用实线、虚线、剖视和母图登记法向；相同重量不能证明侧别",
+      "verification": [
+        "extruded_end_ops"
+      ]
+    },
+    {
+      "id": "GEO-006",
+      "category": "几何",
+      "status": "已防护",
+      "observation": "孔、沉头或缺口误穿两壁、错误外侧或自交",
+      "gate": "限制去料面、深度和加工次序；检查去除体积、实际材料区间",
+      "verification": [
+        "extruded_end_ops",
+        "machined_plate"
+      ]
+    },
+    {
+      "id": "GEO-007",
+      "category": "几何",
+      "status": "待改进",
+      "observation": "原图平面轮廓开环、自交、断边或伪闭环",
+      "gate": "分别查端点、曲线与面有效性；不自动补边充当原图",
+      "verification": [
+        "flat_compare"
+      ]
+    },
+    {
+      "id": "SM-001",
+      "category": "钣金",
+      "status": "已防护",
+      "observation": "折弯角方向、内外半径或标注基准混用",
+      "gate": "显式记录切点、直段、内R、法向、角度与展开来源",
+      "verification": [
+        "bend_preflight",
+        "native_fold"
+      ]
+    },
+    {
+      "id": "SM-002",
+      "category": "钣金",
+      "status": "待改进",
+      "observation": "折弯线在锥口、斜边、相邻折边处无法稳定包裹",
+      "gate": "用原生折弯和独立剖面验证；隔离这些构型，不回退为假钣金",
+      "verification": [
+        "native_fold"
+      ]
+    },
+    {
+      "id": "SM-003",
+      "category": "钣金",
+      "status": "待改进",
+      "observation": "成形正确但展开断环、曲边失真或生成无效面",
+      "gate": "原生展开后对独立来源做可闭合、双向差、边界与折弯线核验",
+      "verification": [
+        "flat_compare"
+      ]
+    },
+    {
+      "id": "SM-004",
+      "category": "钣金",
+      "status": "待改进",
+      "observation": "V1/V2展开引擎和版本对同一零件结论不同",
+      "gate": "记录引擎及版本；只接受经原图证明的路径，失败不得桥接或放宽门限",
+      "verification": [
+        "flat_compare"
+      ]
+    },
+    {
+      "id": "SM-005",
+      "category": "钣金",
+      "status": "待核",
+      "observation": "加工前后孔不一致，或成形反推系数被当作生产参数",
+      "gate": "区分展开下料、折后加工和制造验证；模型反推值不是工艺授权",
+      "verification": [
+        "native_fold"
+      ]
+    },
+    {
+      "id": "ASM-001",
+      "category": "装配",
+      "status": "已防护",
+      "observation": "A2plus可保留缺失来源的缓存实体，表面看似正常",
+      "gate": "在装配前核真实路径、精确文件身份与哈希；缺源即拒绝",
+      "verification": [
+        "assembly_sources"
+      ]
+    },
+    {
+      "id": "ASM-002",
+      "category": "装配",
+      "status": "已防护",
+      "observation": "A2plus选展开件、看不到折弯Body或Link属性不匹配",
+      "gate": "锁定明确成形Body、验证两向差，再转本地件；记录嵌入快照而非实时链接",
+      "verification": [
+        "local_a2plus"
+      ]
+    },
+    {
+      "id": "ASM-003",
+      "category": "装配",
+      "status": "待核",
+      "observation": "型材阵列错位、1–2mm间隙分配不明或孔组整体漂移",
+      "gate": "以独立母图基准锁放置，不从完好外包或无碰撞反推位姿",
+      "verification": [
+        "weldment"
+      ]
+    },
+    {
+      "id": "ASM-004",
+      "category": "装配",
+      "status": "待核",
+      "observation": "焊合干涉、焊缝间隙或贴合面积与图不符",
+      "gate": "逐对查两向布尔、接触面积；不得偷偷切除材料或填充间隙",
+      "verification": [
+        "weldment"
+      ]
+    },
+    {
+      "id": "OUT-001",
+      "category": "交付",
+      "status": "已防护",
+      "observation": "空白打开、祖先容器隐藏、旧特征或展开可见",
+      "gate": "独立首次GUI复开，保存界面文档、核可见Body/Tip，再生成预览",
+      "verification": [
+        "gui_release"
+      ]
+    },
+    {
+      "id": "OUT-002",
+      "category": "交付",
+      "status": "已防护",
+      "observation": "旧目录索引过期、出厂前组缺文件或重号重复上传",
+      "gate": "建模前读实时目的地；三份逐一核路径、大小和哈希；旧修补不计新增",
+      "verification": [
+        "work_queue"
+      ]
+    },
+    {
+      "id": "OUT-003",
+      "category": "交付",
+      "status": "待改进",
+      "observation": "宏依赖本机路径、未固定共享包版本或读错工具工作环境",
+      "gate": "锁定依赖，验证独立复开与重建，不将试件和日志混入公开交付",
+      "verification": [
+        "native_reopen"
+      ]
+    },
+    {
+      "id": "OPS-001",
+      "category": "运行",
+      "status": "已防护",
+      "observation": "用户更换计算机约束后误走旧环境或读取本机数据",
+      "gate": "执行前核计算环境，不回退未经授权机器；私有资料与代码发布隔离",
+      "verification": [
+        "运行前检查"
+      ]
+    },
+    {
+      "id": "OPS-002",
+      "category": "运行",
+      "status": "待改进",
+      "observation": "官方工作台安装网络不可用、依赖不全或无GUI启动失败",
+      "gate": "保留官方安装路径，记录依赖与版本；CLI成功不替代GUI功能实测",
+      "verification": [
+        "运行前检查"
+      ]
+    },
+    {
+      "id": "OPS-003",
+      "category": "运行",
+      "status": "待改进",
+      "observation": "命令退出0但有CAD异常，或测试只覆盖建模不覆盖交付",
+      "gate": "同时核成功标记、实文件、复开几何和远端回执；分开统计试件及交付",
+      "verification": [
+        "native_reopen",
+        "gui_release"
+      ]
+    },
+    {
+      "id": "OPS-004",
+      "category": "运行",
+      "status": "待改进",
+      "observation": "目标节拍被单个困难件阻断，重复试错未增加有效源",
+      "gate": "按结构族并行验证，先分流待核，不把样例、重做或目录修复计为产出",
+      "verification": [
+        "work_queue"
+      ]
+    }
+  ]
+}

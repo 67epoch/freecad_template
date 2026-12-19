@@ -122,3 +122,66 @@ operations. Establish any trim from projections independently of the pad.
 - `bend_preflight.audit_bend_slice` 是只读诊断，区分名义厚度能否切成两个实体、支持面断开和角部仍搭接。加深的诊断截面不参与折弯，不修改原始厚度/避让，不算展开或放行。
 - 可分别在 FreeCAD 环境运行 `examples/smoke_stock_miter.py`、`examples/smoke_bend_preflight.py`。
 - 斜槽标线处成组圆孔复用 `drill_profile_pattern`：每个孔必须跨越且仅跨越一层材料，入射和退出点均在实体外，且独立圆柱交集体积必须与原生 Pocket 去料一致。几何校验不代替加工标准确认；运行 `examples/smoke_profile_pattern.py` 可核对盲孔拒绝与通孔生成。
+
+### Portable assembly source gate
+
+Before updating or releasing an assembly, use `assembly_sources.checked_source`
+for every declared native child, against the assembly's path, the organized
+project root, and the expected child SHA-256. An A2plus fixture can retain a valid
+cached solid when a child is missing; a successful reopen is not enough. Verify
+the file path and content first, then recompute and verify fixed placements and
+the assembled shape separately. Do not silently search for a matching basename.
+
+### Native visibility is a release gate
+
+A valid headless B-rep does not prove a part opens visibly in the GUI.
+For a single-part delivery, build and check geometry first, then use
+`cad_batch.gui_release.finalize_display` in a FreeCAD GUI process to save a
+new staged copy. The recipe names the exact formed solid and the helper
+verifies the chosen object, explicitly hidden reference objects, native view
+data, and unchanged volume and B-rep on the first GUI reopen before any
+display correction. The visibility audit rejects a visible historic feature
+that is not the Body Tip and a child suppressed by a display container. If
+building an axonometric PNG, pass a renderer callback; it receives a copy of
+the B-rep opened and checked by this same gate. This does not by itself verify
+viewport pixels or camera framing. Do not choose the
+largest or first shape: it may be an unfolded blank. This operation is not
+an assembly linker and rejects A2plus external-source documents. Run the
+assembly source-path and object-selection checks separately. A presentation
+correction should preserve the original file ID only after per-file identity,
+post-save geometry, and uploaded bytes have been independently verified.
+
+### Self-contained A2plus assemblies with pinned local sources
+
+When the standalone file exposes a flat pattern as its top-level shape,
+do not let the external importer silently select it. One verified approach
+is to copy the named formed Body and its native dependencies into the target
+document, validate the copy against the SHA-256-pinned source shape, then use
+A2plus's native local-part conversion. Save both the hidden embedded native
+source and the visible A2plus instance. This is a self-contained, pinned
+snapshot, not a live external reference. On first GUI reopen, verify the
+display set before changing visibility; confirm that a local A2plus update
+retains the original placement and two-way B-rep equality. Check a native
+recompute and mother-drawing hole positions, envelope and contact before
+publishing. Never count tool integration or an unplaced proof as an assembly
+delivery; do not modify the standalone sources to make an import pass.
+
+The reusable entry is `cad_batch.local_a2plus`. `LocalPlacement` accepts
+two orthonormal axes and a finite origin; the third axis is their cross
+product, so a pose cannot silently scale or reflect the part. Each occurrence
+records its explicit Body name and source identity. First open requires a
+visible A2plus occurrence and a hidden source; its optional update audit
+checks the saved pose again from the embedded source rather than the disk.
+
+## 问题统计与防复发
+
+[问题台账](quality/README.md)是架构维护的一部分。以稳定的问题类型 ID 去重统计，和按图号统计的交付量独立。记录新发现时，先在私有记录按「图号/版次、问题类型、阶段」去重；复现次数和受影响图号数分开。同步通用问题、状态、放行规则与测试入口到 GitHub，不公开原图、零件参数、专有标识、私有目录或凭据。旧资料不完整时，把统计标为类型基线，不宣称已补齐全部历史事件。
+
+| 阶段 | 架构必须输出 | 不通过怎么办 |
+|---|---|---|
+| 接入和分流 | 图号和版次匹配、图纸实体/视图证据、实时重复检查 | 图源或身份冲突入待核；继续不受影响零件 |
+| 构建和展开 | 原生特征、成形证据、真实展开及引擎版本 | 缺来源、端点断裂或特征不一致：留试件，不补边、不改图凑结果 |
+| 装配 | 已核子件与各实例锚点、真实接触/干涉、来源失效测试 | 不靠缓存或估计位姿，不能把半成品报成总成 |
+| 发布 | 首次GUI复开、可见成形体、与原图对应的模型、宏和轴测校验 | 任何一项失败不发布；三份远端回执齐才计新增 |
+
+区分**已防护、待核、待改进**。只有出现通用防线并有复验记录才能转为已防护；待核明确缺哪条原图证据；待改进注明失败时的隔离动作。重复故障沿用原 ID，把新条件变成负向回归。每轮同步同时检查清单、分类统计、规则、架构入口是否一致；历史样例、复检、已有文件恢复不得算新增件。
