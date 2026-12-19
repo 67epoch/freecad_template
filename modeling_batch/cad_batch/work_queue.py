@@ -6,6 +6,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum
 
+from .dimension_evidence import Evidence, Requirement, verify_dimensions
 from .intake import Intake, decide_delivery
 from .workflow import Hold, Ready, Request, classify, prepare
 
@@ -22,6 +23,8 @@ class Candidate:
     archive_code: str
     request: Request
     geometry_evidence: tuple[str, ...] = ()
+    dimension_requirements: tuple[Requirement, ...] = ()
+    dimension_proof: tuple[Evidence, ...] = ()
     blockers: tuple[str, ...] = ()
     warnings: tuple[str, ...] = ()
 
@@ -70,6 +73,16 @@ def route_candidates(
         if c.blockers or not any(x.strip() for x in c.geometry_evidence):
             queue.append(Routed(c,Lane.REVIEW,family,c.blockers or ("geometry evidence missing",),None))
             continue
+        if c.dimension_requirements or c.dimension_proof:
+            req=c.dimension_requirements
+            if any((x.drawing_code,x.revision) !=
+                   (c.request.source.drawing_code,c.request.source.revision) for x in req):
+                dimension_holds=("dimension bindings do not match the recipe drawing revision",)
+            else:
+                dimension_holds=verify_dimensions(req,c.dimension_proof)
+            if dimension_holds:
+                queue.append(Routed(c,Lane.REVIEW,family,dimension_holds,None))
+                continue
         use=prepare(c.request)
         if isinstance(use,Hold):
             queue.append(Routed(c,Lane.REVIEW,family,(use.reason,),None))

@@ -58,3 +58,13 @@
 - `hole_evidence.check_hole_callout` 核对明确范围内的实际孔数与孔径，不依靠总数量掩盖个别尺寸变化。放射内齿与外槽分别生成精确圆弧及直段。
 - `revolved_profile.make_revolved_profile` 接收经过核对的轴向截面，用原生草图与 360° 回转生成可编辑实体。厚度、倒角、配合及安装用途仍由原图证据验证，不自动补成螺纹或承载模型。
 - `native_reopen.verify_native_reopen` 接收每种配方声明的特征列表并重算关联校验对象。缺特征、复开改变或关联校验对象失效均不能进入归档流程。它不自动保存修改或重写已经打开的原件。
+
+### 可编辑原生斜切型材
+
+`native_miter.make_parallel_miter` 将已核对的闭合断面（含内腔）转换为原生草图、拉伸和两个 Pocket。入口只接受可用明确横向偏移描述的双平行斜切；不推广到异角、扭转或缺口。使用正确断面、端部投影独立比对和复开重算；实际总成摆位仍须核对装配图。宏仅携带图纸数据和调用，通用构型在库里维护。
+
+### 尺寸归属试点：加工前绑定至确切特征
+
+`dimension_evidence.verify_dimensions` 在打开 FreeCAD 前核对已声明的关键线性尺寸。输入分别来自目标视图中独立识别的特征端点与尺寸线的两个引出点，统一到同一坐标系、毫米制。逐项检查图号、版次、视图、特征、尺寸实体编号、方向、测量值与配方值。标注文字放在哪儿不参与归属；无法唯一归属、手工覆写值或几何与数值冲突的记录进入复核，不拦同批其他件。根据图纸精度显式配置名义尺寸与矢量的允许差，禁止把这个差值用来放宽引出点归属。图元不明确时不凭 PDF 文本邻近猜测。该入口尚未覆盖半径、孔径、公差或通配每个零件族。
+
+坐标来源见 Autodesk [对齐尺寸 DXF 组码](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-7A123D5D-AC98-4A9A-A8CF-1A7EF5030418.htm) 及 [通用尺寸 DXF 组码](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-EDD54EAC-A339-4EBA-AEA6-EC8066505E2B.htm)。来源组码不能替代对图纸特征及版本的独立判断。
