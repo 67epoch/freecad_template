@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from math import isfinite, dist
 from typing import Literal
 
-from .modeling import Point2, _closed
+from .modeling import Point2, Vector3, _closed
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -20,7 +20,24 @@ class FoldLine:
 
 
 def fold_on_blank_top(doc, body, spec: FoldLine):
-    """Locate the unique top skin; caller confirms the line extends past the blank."""
+    """Locate the top skin intersected by the drawing's straight bend line."""
+    return _fold(doc, body, spec, None)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SupportPlane:
+    origin: Vector3
+    x: Vector3
+    y: Vector3
+    outward_normal: Vector3
+
+
+def fold_on_plane(doc, body, spec: FoldLine, plane: SupportPlane):
+    """Use a dimensioned supporting plane; line coordinates are in that plane."""
+    return _fold(doc, body, spec, plane)
+
+
+def _fold(doc, body, spec: FoldLine, plane: SupportPlane | None):
     import FreeCAD as A
     import Part
     from SheetMetalFoldCmd import SMFoldWall
@@ -32,20 +49,33 @@ def fold_on_blank_top(doc, body, spec: FoldLine):
             or dist(*spec.ends)<=1e-5 or type(spec.move_other_side) is not bool or type(spec.reverse_normal) is not bool):
         raise ValueError("controlled radius, angle, line, placement and K basis required")
     base=body.Tip
-    candidate=[(i,f) for i,f in enumerate(_closed(body).Faces,1)
-               if isinstance(f.Surface,Part.Plane) and f.normalAt(0,0).z>1-1e-9]
-    if len(candidate)!=1:
-        raise ValueError("single unambiguous top skin required")
-    i,face=candidate[0]
+    if plane is None:
+        normal=A.Vector(0,0,1); rotation=A.Rotation()
+    else:
+        if not all(map(isfinite,(*plane.origin,*plane.x,*plane.y,*plane.outward_normal))):
+            raise ValueError("finite, orthonormal support frame required")
+        u,v,normal=(A.Vector(*n) for n in (plane.x,plane.y,plane.outward_normal))
+        if any(abs(vec.Length-1)>1e-8 for vec in (u,v,normal)) or (u.cross(v)-normal).Length>1e-8:
+            raise ValueError("right-handed support frame required")
+        rotation=A.Rotation(u,v,normal,"ZXY")
     line=Part.LineSegment(*(A.Vector(*p,0.) for p in spec.ends))
-    edge=line.toShape(); edge.translate(A.Vector(0,0,face.CenterOfMass.z))
-    hit=face.common(edge)
-    if len(hit.Edges)!=1 or hit.Length<=0:
-        raise ValueError("bend line must traverse a single continuous sheet cross-section")
-    if any(Part.Vertex(v.Point).distToShape(face)[0] < .01 for v in edge.Vertexes):
-        raise ValueError("bend line must overhang both ends")
+    matches=[]
+    for i,face in enumerate(_closed(body).Faces,1):
+        if not isinstance(face.Surface,Part.Plane) or (face.normalAt(0,0)-normal).Length>1e-8:
+            continue
+        origin=A.Vector(0,0,face.CenterOfMass.z) if plane is None else A.Vector(*plane.origin)
+        if abs((face.CenterOfMass-origin).dot(normal))>1e-5:
+            continue
+        placement=A.Placement(origin,rotation)
+        e=Part.makeLine(*(placement.multVec(A.Vector(*p,0.)) for p in spec.ends))
+        hit=face.common(e)
+        if len(hit.Edges)==1 and hit.Length>1e-5 and all(Part.Vertex(v.Point).distToShape(face)[0] >= .01 for v in e.Vertexes):
+            matches.append((i,placement))
+    if len(matches)!=1:
+        raise ValueError(f"bend line must overhang and resolve to one continuous support face, found {len(matches)}")
+    i,placement=matches[0]
     sk=body.newObject("Sketcher::SketchObject",spec.name+"Reference")
-    sk.Placement.Base=A.Vector(0,0,face.CenterOfMass.z)
+    sk.Placement=placement
     sk.addGeometry(line,False);doc.recompute()
     obj=body.newObject("PartDesign::FeaturePython",spec.name)
     try:
