@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from math import hypot, isfinite
-from .modeling import Arc, Circle, Line, Loop, Point2
+from .modeling import Arc, Circle, Figure, Line, Loop, Point2
 
 
 def obround(center_a: Point2, center_b: Point2, *, width: float) -> Loop:
@@ -52,3 +52,12 @@ def rounded_rectangle(width: float, height: float, radius: float) -> Loop:
             Line((w,r),(w,h-r)),Arc((w,h-r),(w-r+j,h-r+j),(w-r,h)),
             Line((w-r,h),(r,h)),Arc((r,h),(r-j,h-r+j),(0,h-r)),
             Line((0,h-r),(0,r)),Arc((0,r),(r-j,r-j),(r,0)))
+
+
+def annulus(*, outer_diameter: float, inner_diameter: float) -> Figure:
+    """Concentric section from the two controlled diameters, in millimetres."""
+    if not all(map(isfinite, (outer_diameter, inner_diameter))) or not 0 < inner_diameter < outer_diameter:
+        raise ValueError("annulus needs distinct, positive finite inner and outer diameters")
+    r = outer_diameter / 2
+    return Figure((Arc((r, 0), (0, r), (-r, 0)), Arc((-r, 0), (0, -r), (r, 0))),
+                  holes=(Circle((0, 0), inner_diameter / 2),))

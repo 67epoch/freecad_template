@@ -42,3 +42,16 @@ class FeatureTests(TestCase):
         validate_loop(edges)
         with self.assertRaises(ValueError):
             rounded_rectangle(8,20,4)
+
+
+class AnnulusTests(TestCase):
+    def test_annulus_validates_both_source_dimensions(self):
+        from cad_batch.features import annulus
+        from cad_batch.modeling import validate_figure
+        f = annulus(outer_diameter=50., inner_diameter=40.)
+        validate_figure(f)
+        self.assertEqual(f.outer[0].start, (25., 0.))
+        self.assertEqual(f.holes[0].radius, 20.)
+        for inner in (0, 50, 55, float("nan")):
+            with self.assertRaises(ValueError):
+                annulus(outer_diameter=50., inner_diameter=inner)
