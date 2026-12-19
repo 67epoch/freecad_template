@@ -37,3 +37,20 @@ for name, is_z, web, seam, t, rl, rr, sl, sr in (
     verify_native_reopen(fname, expected_digest=sig,
                          features=("WebProfile", "SheetMetalBase", "LeftFlange", "RightFlange"))
     print("PASS", name, flush=True)
+
+from cad_batch.features import obround
+from dataclasses import replace
+web=StraightFlangePair(source=src,straight_web_mm=30,seam_mm=85,thickness_mm=2,
+                       left=Flange(radius_mm=3,straight_mm=8),right=Flange(radius_mm=3,straight_mm=8))
+good=replace(web,web_cutouts=(obround((12,20),(18,20),width=7),))
+v=make_flange_pair(good,root/"Slotted.FCStd")
+reference=85*2*(30+16+(pi/2)*8)-2*(6*7+pi*3.5**2)
+assert abs(v-reference)<1e-6
+bad=replace(web,web_cutouts=(obround((1,20),(7,20),width=7),))
+try:
+    make_flange_pair(bad,root/"Rejected.FCStd")
+except ValueError:
+    pass
+else:
+    raise AssertionError("cutout crossing bend tangency was accepted")
+print("PASS WEB CUTOUTS AND BEND KEEPOUT",flush=True)
