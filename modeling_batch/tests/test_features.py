@@ -33,3 +33,12 @@ class FeatureTests(TestCase):
         for count, step in [(2,(0,0)), (2,(3,0)), (2,(4,0)), (False,(8,0))]:
             with self.assertRaises(ValueError):
                 hole_row((0,0), pitch=step, count=count, diameter=4)
+
+
+    def test_rounded_rectangle(self):
+        from cad_batch.features import rounded_rectangle
+        edges=rounded_rectangle(40,80,4)
+        self.assertEqual(len(edges),8)
+        validate_loop(edges)
+        with self.assertRaises(ValueError):
+            rounded_rectangle(8,20,4)
