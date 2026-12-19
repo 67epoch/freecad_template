@@ -73,3 +73,30 @@ def add_wall(doc, body, spec: Wall):
         raise
     tip.Visibility=False
     return obj
+
+
+def find_straight_terminal(
+    shape, *, axis: str, sign: int, beyond_mm: float, span_axis: str, span_mm: float,
+    thickness_mm: float, tolerance_mm: float = 1e-6,
+) -> tuple[Vector3, Vector3, Vector3, Vector3]:
+    """Resolve a *unique* full-span terminal face to continue a formed flange.
+
+    For a branched edge or ambiguous silhouette the caller must supply a
+    separate registration. A terminal is not selected by a mutable face index.
+    """
+    import Part
+    if (axis not in "xyz" or len(axis) != 1 or span_axis not in "xyz" or len(span_axis) != 1
+            or axis == span_axis or type(sign) is not int or sign not in (-1,1)
+            or not all(isfinite(q) for q in (beyond_mm, span_mm, thickness_mm, tolerance_mm))
+            or min(span_mm, thickness_mm, tolerance_mm) <= 0
+            or not isfinite(span_mm*thickness_mm)):
+        raise ValueError("invalid straight terminal datum")
+    found = [
+        f for f in shape.Faces if isinstance(f.Surface, Part.Plane)
+        and len(f.Vertexes)==4 and getattr(f.CenterOfMass, axis)*sign > beyond_mm
+        and abs(f.Area - span_mm*thickness_mm) <= tolerance_mm * max(1, span_mm)
+        and abs(getattr(f.BoundBox, span_axis.upper()+"Length")-span_mm) <= tolerance_mm
+    ]
+    if len(found)!=1:
+        raise ValueError(f"expected one full-span flange terminal, found {len(found)}")
+    return tuple(tuple(v.Point) for v in found[0].Vertexes)

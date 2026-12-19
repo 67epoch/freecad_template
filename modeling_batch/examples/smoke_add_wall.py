@@ -60,3 +60,33 @@ for name, edges in [
  assert abs(Part.Face(w[0]).Area-width*(60+len(edges)*(tangent_leg+math.pi/2*neutral_radius)))<1e-5
  print("PASS ADD WALL",name,len(bb),round(Part.Face(w[0]).Area,6),wall_signs,flush=True)
  A.closeDocument(d.Name)
+
+# A second non-orthogonal straight flange is selected by the B-rep terminal.
+from cad_batch.native_wall import find_straight_terminal
+d=A.newDocument("ChainedWall")
+try:
+    b=d.addObject("PartDesign::Body","Body")
+    sketch=_sketch(b,"Web",Figure(polygon(((0,0),(120,0),(120,35),(0,35)))))
+    d.recompute()
+    base=b.newObject("PartDesign::FeaturePython","SheetMetalBase")
+    SMBaseBend(base,sketch);base.Thickness=2;d.recompute()
+    z0,z1=sorted({v.Point.z for v in base.Shape.Vertexes})
+    add_wall(d,b,Wall(name="First",side_vertices=((120,0,z0),(120,35,z0),(120,0,z1),(120,35,z1)),
+                      angle_deg=45,inner_radius_mm=2,length_mm=22,length_rule="Leg",
+                      position="Material Outside",invert=True))
+    terminus=find_straight_terminal(b.Shape,axis="x",sign=1,beyond_mm=130,span_axis="y",span_mm=35,thickness_mm=2)
+    for bad in (-10,1000):
+        try:
+            find_straight_terminal(b.Shape,axis="x",sign=1,beyond_mm=bad,span_axis="y",span_mm=35,thickness_mm=2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("ambiguous/absent terminal was accepted")
+    add_wall(d,b,Wall(name="Second",side_vertices=terminus,angle_deg=45,inner_radius_mm=2,
+                      length_mm=18,length_rule="Leg",position="Material Outside",invert=True))
+    s=b.Shape
+    assert s.isValid() and s.isClosed() and len(s.Solids)==1
+    assert abs(s.Volume-35*2*(120+22+18+math.pi/2*3))<1e-6
+    print("PASS CHAINED 45 TERMINAL AND REJECTIONS",flush=True)
+finally:
+    A.closeDocument(d.Name)
