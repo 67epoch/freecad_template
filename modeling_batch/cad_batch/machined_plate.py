@@ -90,3 +90,68 @@ def apply_section_pocket(body, *, figure: Figure, plane: Plane, depth_mm: float,
         raise ValueError("section pocket does not remove material")
     return feature
 
+
+
+@dataclass(frozen=True, slots=True)
+class FlatCountersinks:
+    """Conical entrances on through bores, from the +Z stock face."""
+
+    centers: tuple[Point2, ...]
+    pilot_radius_mm: float
+    mouth_radius_mm: float
+    included_angle_deg: float
+
+    def depth(self, stock_mm: float) -> float:
+        from math import radians, tan
+
+        p,r,a=self.pilot_radius_mm,self.mouth_radius_mm,self.included_angle_deg
+        if (not self.centers or not all(map(isfinite,(p,r,a,stock_mm))) or
+                not (0<p<r and 0<a<180 and stock_mm>0)):
+            raise ValueError("countersink requires finite radii, angle and full thickness")
+        depth=(r-p)/tan(radians(a)/2)
+        if not 0<depth<stock_mm:
+            raise ValueError("countersink leaves no positive through-hole land")
+        for i,(x,y) in enumerate(self.centers):
+            if not all(map(isfinite,(x,y))) or any(dist((x,y),q)<=2*r for q in self.centers[:i]):
+                raise ValueError("countersinks overlap or have invalid centres")
+        return depth
+
+
+def apply_countersinks(body, group: FlatCountersinks, stock_mm: float):
+    """Make uniform precise native through and tapered Pocket features.
+
+    The host must be uncut at the requested points. No hole dimensions,
+    plate stock, angle or countersink side are inferred.
+    """
+    A,Part=_imports()
+    depth=group.depth(stock_mm)
+    stock=_closed(body)
+    bb=stock.optimalBoundingBox(False,False)
+    if max(abs(bb.ZMin),abs(bb.ZMax-stock_mm))>1e-6:
+        raise ValueError("countersink stock Z datums differ")
+    p,r=group.pilot_radius_mm,group.mouth_radius_mm
+    for x,y in group.centers:
+        # Conservative exact containment in the full cylinder of the larger entrance.
+        probe=Part.makeCylinder(r,stock_mm,A.Vector(x,y,0))
+        if abs(stock.common(probe).Volume-probe.Volume)>1e-5:
+            raise ValueError("countersink reaches the exterior or previous geometry")
+    result=[]
+    for name,radius,length,taper in (
+        ("ThroughHoles",p,stock_mm,0.),
+        ("Countersinks",r,depth,-group.included_angle_deg/2),
+    ):
+        doc=body.Document
+        prior=body.Tip
+        sketch=body.newObject("Sketcher::SketchObject",name+"Profile")
+        sketch.Placement.Base=A.Vector(0,0,stock_mm)
+        sketch.addGeometry([Part.Circle(A.Vector(x,y,0),A.Vector(0,0,1),radius)
+                            for x,y in group.centers],False)
+        body.Tip=prior
+        obj=body.newObject("PartDesign::Pocket",name)
+        obj.Profile=sketch;obj.Length=length;obj.TaperAngle=taper;obj.Refine=True
+        doc.recompute();sketch.Visibility=False;prior.Visibility=False
+        _closed(body);result.append(obj)
+    removed=len(group.centers)*pi*(p*p*(stock_mm-depth)+(r*r+r*p+p*p)*depth/3)
+    if abs(stock.Volume-body.Shape.Volume-removed)>max(1e-5,removed*1e-8,min(.001,stock.Volume*5e-10)):
+        raise ValueError("computed countersink volume and analytic reference disagree")
+    return tuple(result)

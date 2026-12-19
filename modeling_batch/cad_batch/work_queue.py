@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from .dimension_evidence import Evidence, Requirement, verify_dimensions
+from .hole_evidence import ScopedHoleCallout, verify_scoped_holes
 from .intake import Intake, decide_delivery
 from .workflow import Hold, Ready, Request, classify, prepare
 
@@ -25,6 +26,7 @@ class Candidate:
     geometry_evidence: tuple[str, ...] = ()
     dimension_requirements: tuple[Requirement, ...] = ()
     dimension_proof: tuple[Evidence, ...] = ()
+    hole_checks: tuple[ScopedHoleCallout, ...] = ()
     blockers: tuple[str, ...] = ()
     warnings: tuple[str, ...] = ()
 
@@ -83,6 +85,20 @@ def route_candidates(
             if dimension_holds:
                 queue.append(Routed(c,Lane.REVIEW,family,dimension_holds,None))
                 continue
+        hole_holds = []
+        for check in c.hole_checks:
+            if (check.drawing_code, check.revision) != (
+                c.request.source.drawing_code, c.request.source.revision,
+            ):
+                hole_holds.append("hole callout does not match the recipe drawing revision")
+                continue
+            try:
+                hole_holds.extend(verify_scoped_holes(check))
+            except ValueError as error:
+                hole_holds.append(f"invalid hole evidence: {error}")
+        if hole_holds:
+            queue.append(Routed(c,Lane.REVIEW,family,tuple(hole_holds),None))
+            continue
         use=prepare(c.request)
         if isinstance(use,Hold):
             queue.append(Routed(c,Lane.REVIEW,family,(use.reason,),None))
