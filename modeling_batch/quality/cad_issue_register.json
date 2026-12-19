@@ -27,7 +27,8 @@
       "observation": "文件名、标题栏、内部代号或版本不一致",
       "gate": "对照母图BOM、零件标题及版本；身份无法唯一确认即隔离",
       "verification": [
-        "dimension_evidence"
+        "dimension_evidence",
+        "source_identity"
       ]
     },
     {
@@ -65,9 +66,11 @@
       "category": "图源",
       "status": "待核",
       "observation": "图示标注与实际矢量、尺寸线或剖视不一致",
-      "gate": "尺寸绑定到已核特征与引出点；保留两种证据，不均值、不缩放",
+      "gate": "尺寸绑定到已核特征与引出点；保留两种证据，不均值、不缩放；螺纹标注的内外属性、公差带与被引特征不一致时不得自行替换公差带。",
       "verification": [
-        "dimension_evidence"
+        "dimension_evidence",
+        "dimension_display",
+        "section_agreement"
       ]
     },
     {
@@ -75,7 +78,7 @@
       "category": "图源",
       "status": "待核",
       "observation": "BOM实物数量、单车用量、图示数量或来源件版次不一致",
-      "gate": "区分每总成和每车；核独立物理实例和版次，冲突阻止总成放行",
+      "gate": "核物理实例、母图接口及子件版次；分别验证孔型、孔径、孔距，冲突阻止总成放行。",
       "verification": [
         "assembly_sources"
       ]
@@ -97,7 +100,8 @@
       "observation": "标称重量采用毛坯、短画长度或不同加工阶段",
       "gate": "分别计算图示与成品质量并记录阶段；重量只能交叉验证，不能倒填尺寸",
       "verification": [
-        "dimension_evidence"
+        "dimension_evidence",
+        "mass_evidence"
       ]
     },
     {
@@ -105,7 +109,7 @@
       "category": "图源",
       "status": "待核",
       "observation": "同名异截面、供货型材或标准件等效性未证",
-      "gate": "按材料标准、版次与断面/尺寸匹配；不以相似部件或公英制近似替代",
+      "gate": "按材料标准、版次与断面/尺寸匹配；不以相似部件或公英制近似替代；采购件改制图仅用于识别加工增量，不能代替原采购件的完整几何，精确料号、供应商版次和加工基准缺一则待核。",
       "verification": [
         "planar_stock_path"
       ]

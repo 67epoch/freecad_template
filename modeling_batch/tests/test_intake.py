@@ -12,3 +12,12 @@ class IntakeCases(TestCase):
     def test_quarantine_or_collision(self):
         self.assertEqual(decide_delivery("A",["【待核勿用】A.FCStd"]).state,Intake.HOLD)
         self.assertEqual(decide_delivery("A",["A.FCStd","A.FCStd"]).state,Intake.HOLD)
+
+    def test_child_triplet_does_not_suppress_parent_intake(self):
+        parent = "S.1000"
+        for suffix in (".01", "-REV01"):
+            code = parent + suffix
+            archived = [f"{code}.FCStd", f"{code}.FCMacro", f"{code}_轴测.png"]
+            with self.subTest(code=code):
+                self.assertEqual(decide_delivery(parent, archived).state, Intake.NEW)
+                self.assertEqual(decide_delivery(code, archived).state, Intake.COMPLETE)
