@@ -18,7 +18,7 @@
 |---|---|---|
 | 仅外轮廓平板 | 原生平面下料草图 → SheetMetal Base | 已接入 |
 | 平板带内裁剪 | 受控平面轮廓 + 圆孔/内闭环 → SheetMetal Base | 已接入；长圆槽、等距孔列和圆角矩形共用函数通过测试 |
-| L/U/Z/回折 | 基板 → 按边翻边，或按折弯线 Fold → 真实展开 | 可分类；已验证 Add Wall 和原生折线折弯底层；尚未注册独立生产入口 |
+| L/U/Z/回折 | 基板 → 按边翻边，或按折弯线 Fold → 真实展开 | 可分类；双平行等高90°回折已注册；其他 L/Z/多道折弯按已验证底层能力分别接入 |
 | 展开前开孔、折后加工 | 分别在平面基型和成型面执行，不自动互换顺序 | 可区分；折后路径待接 |
 | 滚弯、成形 | 独立能力；不可展开的成形件不强行展开 | 隔离 |
 | 非金属加工板 | 原生 PartDesign 草图 + Pad，不套金属折弯工艺 | 已验证基础下料 |
@@ -39,3 +39,11 @@
 - [FreeCAD SheetMetal 工作台官方文档](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/SheetMetal_Workbench.md)
 - [SheetMetal 工作台维护者的工程与 K 因子说明](https://github.com/shaise/FreeCAD_SheetMetal)
 
+
+## 图纸数据接入：嵌套块坐标
+
+`cad_batch.planar_insert.PlanarInsert` 统一处理已明确选择的二维块：插入点、块基点、正向等比 XY 缩放、旋转及父子组合。圆和圆弧的半径跟随同一变换，角度用弧度，保留圆弧扫角。非等比、镜像、阵列、倾斜或非零标高交给专门适配器，本入口拒绝推断。块坐标还原不等于图纸单位识别：实际视图仍须用原标注作独立尺寸对照，不能把标题栏比例再乘一次。参见 [Autodesk INSERT](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm) 与 [OCS](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-D99F1509-E4E4-47A3-8691-92EA07DC88F5.htm)。
+
+### 已接入：双平行等高 90° 回折
+
+单件宏显式声明 `Facts.fold_family="parallel_returns"`，提供加工阶段、厚度、折线、成形包络、展开轮廓及独立抽取的原图轮廓。两次原生折弯后先核对包络、折线和正反轮廓差，再重新打开 FCStd 重算；任何一项失败均不发布。位置核验不会被相同总面积或周长绕过。此入口不用于折后加工、异高折边或未知工艺。

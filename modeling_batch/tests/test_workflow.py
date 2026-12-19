@@ -51,3 +51,31 @@ class WorkflowTests(unittest.TestCase):
         missing = Request(source=Source("DEMO","A","source",""),
                           facts=part.facts, figure=part.figure)
         self.assertIsInstance(prepare(missing), Hold)
+
+
+
+class ParallelReturnWorkflowTests(unittest.TestCase):
+    def test_requires_independent_control_geometry_and_matching_facts(self):
+        import math
+        from dataclasses import replace
+        from cad_batch.parallel_returns import DevelopmentProof, ParallelReturns
+
+        allowance = (3 + 0.5 * 2) * math.pi / 2
+        width = 60 + 2 * (12 + allowance)
+        figure = Figure(polygon(((0, 0), (width, 0), (width, 40), (0, 40))))
+        q = Request(source=SOURCE, figure=figure, reference_blank=figure,
+                    facts=Facts(category="sheet", thickness_mm=2, bend_count=2,
+                                three_dimensional_form=False, cut_stage="none",
+                                fold_family="parallel_returns"),
+                    development_proof=DevelopmentProof(area_mm2=width * 40,
+                                                       perimeter_mm=2 * (width + 40),
+                                                       closed_loops=1),
+                    parallel_spec=ParallelReturns(blank_mm=(width, 40),
+                                                  bend_centers_x_mm=(12 + allowance / 2, width - 12 - allowance / 2),
+                                                  formed_mm=(70, 40, 17), thickness_mm=2,
+                                                  inner_radius_mm=3, allowance_source="synthetic"))
+        self.assertEqual(prepare(q).family, Family.PARALLEL_RETURNS)
+        self.assertIsInstance(prepare(q), Ready)
+        self.assertIsInstance(prepare(replace(q, reference_blank=None)), Hold)
+        self.assertIsInstance(prepare(replace(q, facts=replace(q.facts, thickness_mm=3))), Hold)
+        self.assertIsInstance(prepare(replace(q, facts=replace(q.facts, cut_stage="after_form"))), Hold)

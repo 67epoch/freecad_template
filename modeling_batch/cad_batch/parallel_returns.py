@@ -1,7 +1,8 @@
 """A bounded two-fold family: parallel 90-degree returns from a developed blank."""
 from dataclasses import dataclass
 from math import isfinite, pi
-from .modeling import Figure, _closed, _sketch
+from .flat_compare import compare_developments
+from .modeling import Arc, Figure, Line, Source, _closed, _sketch, validate_figure
 from .native_fold import FoldLine, fold_on_blank_top
 
 
@@ -40,7 +41,33 @@ class DevelopmentProof:
     closed_loops: int
 
 
-def add_parallel_returns(doc, body, blank: Figure, spec: ParallelReturns, proof: DevelopmentProof):
+def _reference_wires(figure: Figure):
+    import FreeCAD as A, Part
+    validate_figure(figure)
+    def point(xy):
+        return A.Vector(*xy, 0)
+    def edge(segment):
+        match segment:
+            case Line(start, end):
+                return Part.makeLine(point(start), point(end))
+            case Arc(start, mid, end):
+                return Part.Arc(point(start), point(mid), point(end)).toShape()
+    loops = [Part.Wire([edge(e) for e in loop]) for loop in (figure.outer, *figure.cutouts)]
+    loops.extend(Part.Wire([Part.makeCircle(h.radius, point(h.center))]) for h in figure.holes)
+    return loops
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ParallelReturnRecipe:
+    source: Source
+    blank: Figure
+    spec: ParallelReturns
+    proof: DevelopmentProof
+    reference_blank: Figure
+
+
+def add_parallel_returns(doc, body, blank: Figure, spec: ParallelReturns, proof: DevelopmentProof,
+                         *, reference_blank: Figure | None = None):
     """Build both native folds and an associative development; caller owns the document."""
     from SheetMetalBaseCmd import SMBaseBend
     from SheetMetalNewUnfolder import BendAllowanceCalculator, unfold
@@ -89,6 +116,19 @@ def add_parallel_returns(doc, body, blank: Figure, spec: ParallelReturns, proof:
     if (abs(areas[-1]-sum(areas[:-1])-proof.area_mm2)>.002
             or abs(sum(w.Length for w in loops)-proof.perimeter_mm)>.002):
         raise ValueError("developed net area or perimeter differs from source")
+    if reference_blank is not None:
+        import FreeCAD as A
+
+        reference = _reference_wires(reference_blank)
+        delta = compare_developments(reference, _reference_wires(blank))
+        if not delta.matches():
+            raise ValueError(f"source/reconstructed blank positional mismatch: {delta}")
+        z = loops[0].BoundBox.Center.z
+        for wire in loops:
+            wire.translate(A.Vector(0., 0., -z))
+        delta = compare_developments(reference, loops, align_lower_left=True)
+        if not delta.matches():
+            raise ValueError(f"source/native development positional mismatch: {delta}")
     linked=doc.addObject("Part::FeaturePython","SheetMetalUnfold")
     SMUnfold(linked,body,[f"Face{web[0]+1}"])
     linked.KFactorStandard="ansi"
@@ -98,3 +138,51 @@ def add_parallel_returns(doc, body, blank: Figure, spec: ParallelReturns, proof:
         raise ValueError("associative development failed")
     linked.Visibility=False
     return linked
+
+
+
+def build_parallel_returns(recipe: ParallelReturnRecipe, output) -> float:
+    """Release a native file only after the saved fold tree recomputes unchanged."""
+    from os import link
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    import FreeCAD as A
+
+    from .signature import capture
+
+    output = Path(output)
+    if output.suffix != ".FCStd" or output.exists():
+        raise ValueError("use a new FCStd path")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".cad-", dir=output.parent) as temp:
+        staged = Path(temp) / output.name
+        doc = A.newDocument("ParallelReturns")
+        try:
+            body = doc.addObject("PartDesign::Body", "Body")
+            body.Label = recipe.source.drawing_code
+            for key, value in {
+                "DrawingCode": recipe.source.drawing_code, "Revision": recipe.source.revision,
+                "Material": recipe.source.material, "Provenance": recipe.source.provenance,
+                "Notes": recipe.source.notes, "BendAllowanceBasis": recipe.spec.allowance_source,
+                "RecipeFamily": "sheet.folded.parallel_returns.v1",
+            }.items():
+                body.addProperty("App::PropertyString", key, "Drawing")
+                setattr(body, key, value)
+            add_parallel_returns(doc, body, recipe.blank, recipe.spec, recipe.proof,
+                                 reference_blank=recipe.reference_blank)
+            solid = _closed(body)
+            before = capture(solid)
+            doc.saveAs(str(staged))
+        finally:
+            A.closeDocument(doc.Name)
+        doc = A.openDocument(str(staged))
+        try:
+            for key in ("SheetMetalBase", "Fold1", "Fold2", "SheetMetalUnfold"):
+                doc.getObject(key).touch()
+            doc.recompute()
+            if capture(_closed(doc.Body)).digest() != before.digest() or not doc.SheetMetalUnfold.Shape.isValid():
+                raise ValueError("native rebuild differs on reopen")
+        finally:
+            A.closeDocument(doc.Name)
+        link(staged, output)  # Atomic, fails without overwriting a concurrent delivery.
+    return before.volume_mm3

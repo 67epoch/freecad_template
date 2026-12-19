@@ -37,3 +37,31 @@ for j,t,r,web,leg,span in ((1,2.,3.,60.,12.,100.),(2,3.,4.,65.,15.,110.)):
     assert capture(d.Body.Shape).digest()==sig and d.SheetMetalUnfold.Shape.isValid()
     A.closeDocument(d.Name)
     print("PASS SYNTHETIC PARALLEL RETURNS",j,flush=True)
+
+
+from dataclasses import replace
+from cad_batch.modeling import Source
+from cad_batch.workflow import Facts, Request, build
+
+q = Request(source=Source("DEMO-RETURN", "A", "fixture", "fixture metal"), figure=sketch,
+            reference_blank=sketch, parallel_spec=settings, development_proof=proof,
+            facts=Facts(category="sheet", thickness_mm=t, bend_count=2, cut_stage="flat",
+                        three_dimensional_form=False, fold_family="parallel_returns"))
+folder = Path(os.environ["CAD_TEST_OUTPUT"])
+bad = folder / "ShouldNotPublish.FCStd"
+shifted = replace(sketch, cutouts=(obround((width/2+1,23.),(width/2+1,34.),width=6.),))
+try:
+    build(replace(q, reference_blank=shifted), bad)
+except ValueError as e:
+    assert not bad.exists() and "positional mismatch" in str(e), e
+else:
+    raise AssertionError("shifted source opening was accepted")
+out = folder / "ThroughWorkflow.FCStd"
+assert abs(build(q, out)-expected_volume)<1.e-5 and out.stat().st_size>0
+try:
+    build(q, out)
+except ValueError as e:
+    assert "new FCStd" in str(e)
+else:
+    raise AssertionError("overwrote existing model")
+print("PASS WORKFLOW PARALLEL RETURNS, SLOT POSITION, REOPEN, NO OVERWRITE", flush=True)
