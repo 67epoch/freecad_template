@@ -38,3 +38,17 @@ def hole_row(first: Point2, *, pitch: Point2, count: int, diameter: float) -> tu
     if not all(isfinite(x) for p in points for x in p) or len(set(points)) != count:
         raise ValueError("hole array cannot be represented at these coordinates")
     return tuple(Circle(p,diameter/2) for p in points)
+
+
+def rounded_rectangle(width: float, height: float, radius: float) -> Loop:
+    """An axis-aligned rounded blank with its lower-left bounding corner at zero."""
+    from math import sqrt
+
+    if not all(map(isfinite,(width,height,radius))) or not 0 < 2*radius < min(width,height):
+        raise ValueError("the corner radius must fit both sides")
+    w,h,r=width,height,radius
+    j=r/sqrt(2)
+    return (Line((r,0),(w-r,0)),Arc((w-r,0),(w-r+j,r-j),(w,r)),
+            Line((w,r),(w,h-r)),Arc((w,h-r),(w-r+j,h-r+j),(w-r,h)),
+            Line((w-r,h),(r,h)),Arc((r,h),(r-j,h-r+j),(0,h-r)),
+            Line((0,h-r),(0,r)),Arc((0,r),(r-j,r-j),(r,0)))
